@@ -4,7 +4,7 @@ from pathlib import Path
 from indexer import digest,make_index
 root = Path(__file__).resolve().parents[1]
 os.chdir(root)
-version = os.getenv('HUB_VERSION','1.0.3')
+version = os.getenv('HUB_VERSION','1.0.5')
 repo = os.getenv('HUB_REPO','ElNico0/Cuatro-Peso-Hub')
 if not re.fullmatch(r'\d+\.\d+\.\d+',version) or max(map(int,version.split('.'))) > 65535:
     raise ValueError('Versión no válida')

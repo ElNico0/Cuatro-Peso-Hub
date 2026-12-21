@@ -25,11 +25,21 @@ Usa la rueda o + y - para ampliar hasta el 1600 %. Con Espacio y arrastrar
 puedes mover la vista sin pintar. Pulsa 0 para ajustar la imagen.
 
 CUATRO PESO VOCALIA
-Elige Ahora no o instala la IA opcional de 40,9 MB. Después funciona sin conexión.
-Arrastra una canción y pulsa Separar pistas. Mantén abierta la pestaña mientras
-se procesa. Pulsa Solo para escuchar una pista. Guarda la voz, el instrumental
-o tu mezcla en WAV o MP3. Gestionar IA permite desinstalar la IA de Vocalia
-sin quitar la de Remova.
+En Gestionar IA elige Profesional, Multipista o el modo clásico.
+Profesional es opcional y descarga 1,43 GB. Puede usar CPU o DirectML en Windows.
+Se recomiendan 9 GiB libres. Si tienes poca memoria usa Multipista.
+Abre el audio y elige entre 53 categorías o pulsa Detectar instrumentos.
+Las sugerencias son aproximadas. Evita mezclar un grupo y sus componentes.
+La primera carga puede superar un minuto. En CPU el proceso puede ser lento.
+Multipista separa voces, batería, bajo, guitarra, piano y otros sonidos.
+Activa el complemento Principal y coros para obtener dos grupos de voces.
+Después de instalar la IA puedes trabajar sin conexión. Pulsa Separar pistas
+y deja abierta la pestaña mientras se procesa. Puede tardar varios minutos.
+Solo aísla una pista y M la silencia. Extraer melodía estima la línea dominante
+de la fuente elegida. La melodía comienza silenciada en la mezcla.
+Usa Separar por tramos para mover intervenciones a pistas independientes.
+Guarda las pistas en WAV o MP3, por separado o en ZIP. Guarda la mezcla
+antes de cerrar la pestaña. La IA puede mezclar voces e instrumentos.
 
 NAVEGACIÓN
 Pulsa Volver dentro de cualquier herramienta para regresar a la biblioteca.

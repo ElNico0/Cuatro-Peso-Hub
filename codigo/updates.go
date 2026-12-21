@@ -18,7 +18,7 @@ import (
 )
 
 // Set by the release builder. A release is pinned to its own public repository.
-var hubVersion = "1.0.3"
+var hubVersion = "1.0.5"
 var hubRepository = "ElNico0/Cuatro-Peso-Hub"
 var repoPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}$`)
 var tagPattern = regexp.MustCompile(`^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$`)
@@ -55,17 +55,46 @@ type ghAsset struct {
 }
 type ghRelease struct {
 	Tag               string `json:"tag_name"`
+	Base              string `json:"-"`
 	Draft, Prerelease bool
 	Assets            []ghAsset
 }
 
+// Older clients still see the original tag. Prefer the highest complete pair
+// under that tag. Never use an asset's URL outside the verified release.
+func (r ghRelease) bestBuild(repo string) ghRelease {
+	best := r
+	for _, a := range r.Assets {
+		if !strings.HasPrefix(a.Name, "Hub-indice-v") || !strings.HasSuffix(a.Name, ".json") {
+			continue
+		}
+		tag := strings.TrimSuffix(strings.TrimPrefix(a.Name, "Hub-indice-"), ".json")
+		if !newer(tag, best.Tag[1:]) {
+			continue
+		}
+		candidate := r
+		candidate.Base = r.Tag
+		candidate.Tag = tag
+		if _, e := candidate.named(repo, a.Name); e != nil {
+			continue
+		}
+		if _, e := candidate.selectAsset(repo); e == nil {
+			best = candidate
+		}
+	}
+	return best
+}
 func (r ghRelease) selectAsset(repo string) (ghAsset, error) {
 	return r.named(repo, "Cuatro-Peso-Hub-"+r.Tag+"-Windows-x64.zip")
 }
 func (r ghRelease) named(repo, name string) (ghAsset, error) {
-	if tagPattern.MatchString(r.Tag) && !r.Draft && !r.Prerelease {
+	base := r.Tag
+	if r.Base != "" {
+		base = r.Base
+	}
+	if tagPattern.MatchString(r.Tag) && tagPattern.MatchString(base) && !r.Draft && !r.Prerelease {
 		for _, a := range r.Assets {
-			if a.Name == name && a.State == "uploaded" && a.Size > 0 && a.Size <= maxArchive && shaPattern.MatchString(a.Digest) && strings.EqualFold(a.URL, "https://github.com/"+repo+"/releases/download/"+r.Tag+"/"+name) {
+			if a.Name == name && a.State == "uploaded" && a.Size > 0 && a.Size <= maxArchive && shaPattern.MatchString(a.Digest) && strings.EqualFold(a.URL, "https://github.com/"+repo+"/releases/download/"+base+"/"+name) {
 				return a, nil
 			}
 		}
@@ -228,6 +257,9 @@ func (u *updater) check(ctx context.Context, repo string) {
 		if json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(&r) != nil || !tagPattern.MatchString(r.Tag) || r.Draft || r.Prerelease {
 			err = errors.New("Se esperaba una versión estable con etiqueta v1.0.1 o similar.")
 		}
+	}
+	if err == nil {
+		r = r.bestBuild(repo)
 	}
 	var zipAsset ghAsset
 	var plan changePlan

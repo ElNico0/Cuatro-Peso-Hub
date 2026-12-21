@@ -36,7 +36,7 @@ func (p changePlan) total() (n int64) {
 	return
 }
 
-var badIndex = errors.New("El índice de la publicación no es válido. No se aplicaron cambios.")
+var badIndex = errors.New("Hub-indice.json no es válido para el ZIP de esta versión. No se aplicaron cambios.")
 
 func sameFile(root *os.Root, p part) bool {
 	f, e := root.Open(filepath.FromSlash(p.Path))
@@ -54,8 +54,15 @@ func sameFile(root *os.Root, p part) bool {
 }
 func (u *updater) compare(ctx context.Context, r ghRelease, archive ghAsset, repo string) (changePlan, error) {
 	var out changePlan
-	index, err := r.named(repo, "Hub-indice.json")
-	if err != nil || index.Size > 4<<20 {
+	name := "Hub-indice.json"
+	if r.Base != "" {
+		name = "Hub-indice-" + r.Tag + ".json"
+	}
+	index, err := r.named(repo, name)
+	if err != nil {
+		return out, errors.New("No se encontró Hub-indice.json válido en GitHub. Adjunta el índice de esta compilación al Release junto al ZIP de Windows.")
+	}
+	if index.Size > 4<<20 {
 		return out, badIndex
 	}
 	resp, err := u.get(ctx, index.URL)

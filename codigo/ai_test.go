@@ -22,7 +22,7 @@ func TestVocaliaInstall(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := newAI(filepath.Join(root, "Vocalia"), "vocalia")
-	if a.status.Installed["vocals"] || len(a.parts) != 2 || a.parts["vocals"].Size == 0 {
+	if a.status.Installed["vocals"] || len(a.parts) != 6 || a.parts["vocals"].Size == 0 {
 		t.Fatal("unexpected initial state")
 	}
 	a.parts = map[string]component{}
@@ -40,6 +40,11 @@ func TestVocaliaInstall(t *testing.T) {
 	bad := true
 	a.client.Transport = transport(func(req *http.Request) (*http.Response, error) {
 		body := "wasm"
+		for id, c := range a.parts {
+			if req.URL.String() == c.URL {
+				body = id
+			}
+		}
 		if req.URL.String() == a.parts["vocals"].URL {
 			body = "vocals"
 			if bad {
@@ -61,7 +66,25 @@ func TestVocaliaInstall(t *testing.T) {
 	if !a.status.Installed["wasm"] || !a.status.Installed["vocals"] || a.status.Error != "" || a.status.Bytes != a.status.Total {
 		t.Fatal(a.status)
 	}
+	run("install", "pro")
+	if !a.status.Installed["pro"] || !a.status.Installed["native"] {
+		t.Fatal(a.status)
+	}
+	run("remove", "pro")
+	if a.status.Installed["native"] || !a.status.Installed["wasm"] {
+		t.Fatal(a.status)
+	}
+	run("install", "multi")
+	run("install", "kara")
 	run("remove", "vocals")
+	if !a.status.Installed["wasm"] || !a.status.Installed["multi"] || !a.status.Installed["kara"] {
+		t.Fatal("removing one model removed others")
+	}
+	run("remove", "multi")
+	if !a.status.Installed["wasm"] {
+		t.Fatal("removed shared engine")
+	}
+	run("remove", "kara")
 	if files, err := os.ReadDir(a.dir); err != nil || len(files) != 0 {
 		t.Fatal("incomplete uninstall")
 	}

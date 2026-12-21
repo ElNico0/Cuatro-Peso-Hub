@@ -74,7 +74,7 @@ func TestRealRelease(t *testing.T) {
 }
 
 func TestDelta(t *testing.T) {
-	for _, mode := range []string{"normal", "incompleto", "bloqueo", "sin-rango"} {
+	for _, mode := range []string{"normal", "canal", "incompleto", "bloqueo", "sin-rango"} {
 		t.Run(mode, func(t *testing.T) {
 			h := fixture(t)
 			u := h.updates
@@ -82,7 +82,7 @@ func TestDelta(t *testing.T) {
 			if err != nil || !newUpdater(h.dir, h.profile).view.Auto {
 				t.Fatal("preferencia", err)
 			}
-			tag := "v1.0.4"
+			tag := "v1.0.6"
 			repo := v.Repo
 			name := "Cuatro-Peso-Hub-" + tag + "-Windows-x64.zip"
 			doc := releaseIndex{Repository: repo, Version: tag[1:]}
@@ -112,6 +112,16 @@ func TestDelta(t *testing.T) {
 			}
 			a, i := asset(name, archive.Bytes()), asset("Hub-indice.json", index)
 			r := ghRelease{Tag: tag, Assets: []ghAsset{a, i}}
+			if mode == "canal" {
+				r.Tag = "v1.0.5"
+				a.URL = strings.Replace(a.URL, "/v1.0.6/", "/v1.0.5/", 1)
+				i.Name = "Hub-indice-v1.0.6.json"
+				i.URL = "https://github.com/" + repo + "/releases/download/v1.0.5/" + i.Name
+				orphan := i
+				orphan.Name = "Hub-indice-v1.0.7.json"
+				orphan.URL = strings.Replace(i.URL, "1.0.6", "1.0.7", 1)
+				r.Assets = []ghAsset{orphan, a, i}
+			}
 			if _, e := r.selectAsset("otro/proyecto"); e == nil {
 				t.Fatal("Origen ajeno")
 			}
@@ -181,7 +191,7 @@ func TestDelta(t *testing.T) {
 			if string(b) != want {
 				t.Fatal("resultado incorrecto", string(b))
 			}
-			if _, e := os.Stat(filepath.Join(h.dir, "codigo/obsoleto")); os.IsNotExist(e) != (mode == "normal") {
+			if _, e := os.Stat(filepath.Join(h.dir, "codigo/obsoleto")); os.IsNotExist(e) != (mode == "normal" || mode == "canal") {
 				t.Fatal("retiro", e)
 			}
 			if _, e := os.Stat(filepath.Join(h.dir, "apps/propia/nota")); e != nil {

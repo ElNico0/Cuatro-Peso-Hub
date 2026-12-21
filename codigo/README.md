@@ -81,7 +81,12 @@ Vuelve a compilar al modificar el código del Hub o la plantilla incorporada. Lo
 
 ## Vocalia
 
-La interfaz está en `vocalia/`. El proceso de audio en `vocalia/worker.js` calcula la transformada de Fourier por ventanas, procesa bloques solapados con MDX-Net y devuelve la voz. En `vocalia/app.js` se obtiene el instrumental por diferencia y se mezclan las dos pistas a 44,1 kHz. El WAV se genera en la interfaz y `melodia/vocalia.go` convierte PCM estéreo a MP3 mediante el FFmpeg incluido. Para probar MP3 en Linux usa un ejecutable ffmpeg en apps/melodia/bin.
+Profesional utiliza pro.js y el proceso auxiliar integrado de pro.go y pro_ort.go. El motor nativo usa la API C v23 de ONNX Runtime. Recibe 131072 muestras estéreo por bloque a 44100 Hz. Devuelve las energías de las 53 categorías y solo las formas de onda solicitadas. La interfaz funde un 12,5 % o un 50 % de cada bloque. Para la prueba de desarrollo en Linux x64 se usa el motor de CPU de Linux. La compilación Windows incluye detección DXGI y ejecución DirectML opcional.
+
+
+La interfaz está en `vocalia/`. `demucs.js` recibe bloques estéreo de 343 980 muestras a 44,1 kHz y funde 44 100 muestras entre predicciones sucesivas de HT-Demucs 6s. El ajuste de reconstrucción se suma a Otros para que las pistas a volumen unitario recuperen la entrada. En `worker.js`, KUIELab A separa voces en el modo clásico. El complemento UVR Karaoke 2 procesa la pista vocal de cualquiera de los dos modos y estima los coros. La diferencia da la voz principal.
+
+`melody.js` estima una frecuencia fundamental predominante y filtra sus armónicos en ventanas estéreo de 4096 muestras. El resultado es una pista de audio adicional. Los tramos se desplazan sin cambiar el tiempo de la canción. `archive.js` crea un ZIP local con nombres UTF-8. El WAV se genera en la interfaz y `melodia/vocalia.go` convierte PCM estéreo a MP3 mediante FFmpeg. Para probar MP3 en Linux usa un ejecutable ffmpeg en apps/melodia/bin.
 
 Los dos gestores en `ai.go` usan carpetas independientes dentro del perfil. La interfaz de Vocalia reutiliza los scripts de ONNX Runtime de Remova, pero instala su propia copia de WASM bajo demanda. Consulta `vocalia/AVISOS.md` para ver las fuentes del modelo y de la portada.
 

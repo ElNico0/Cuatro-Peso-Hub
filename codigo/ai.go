@@ -28,6 +28,9 @@ var components = map[string]component{
 }
 
 var vocalParts = map[string]component{
+	"pro": mega, "native": nativeBundle,
+	"multi":  {"htdemucs_6s_fp16weights.onnx", "https://huggingface.co/StemSplitio/htdemucs-6s-onnx/resolve/main/htdemucs_6s_fp16weights.onnx", "7ce55792e2231c93fbf92de95f5fd5b3a5e6c89f7db690dfd693e8f1dce56869", 136428532},
+	"kara":   {"UVR_MDXNET_KARA_2.onnx", "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR_MDXNET_KARA_2.onnx", "bf32e15105a09c0f7dddd2b67346146334d6f3ecb399ed7638eba2ab07cbf5f4", 52786726},
 	"wasm":   components["wasm"],
 	"vocals": {"kuielab_a_vocals.onnx", "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/kuielab_a_vocals.onnx", "daba83c2ee1afee9139766ad64c9b6808d6b6f092fff04bed3338be50baac721", 29703204},
 }
@@ -40,6 +43,7 @@ type aiStatus struct {
 type aiManager struct {
 	sync.Mutex
 	dir, tool string
+	engine    nativeProcess
 	parts     map[string]component
 	status    aiStatus
 	cancel    context.CancelFunc
@@ -48,7 +52,7 @@ type aiManager struct {
 }
 
 func newAI(dir, tool string) *aiManager {
-	a := &aiManager{dir: dir, tool: tool, parts: components, client: &http.Client{Timeout: 25 * time.Minute}}
+	a := &aiManager{dir: dir, tool: tool, parts: components, client: &http.Client{Timeout: 90 * time.Minute}}
 	if tool == "vocalia" {
 		a.parts = vocalParts
 	}
@@ -61,6 +65,10 @@ func newAI(dir, tool string) *aiManager {
 }
 func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host string) {
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'")
+	if rest == "professional" && a.tool == "vocalia" {
+		a.professional(w, r, host)
+		return
+	}
 	if rest == "models" && r.Method == "POST" && r.Header.Get("Origin") == "http://"+host && r.Header.Get("Content-Type") == "application/json" {
 		var q struct{ Action, ID string }
 		if json.NewDecoder(io.LimitReader(r.Body, 512)).Decode(&q) != nil {
@@ -78,7 +86,10 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 		http.NotFound(w, r)
 		return
 	}
-	for _, c := range a.parts {
+	for key, c := range a.parts {
+		if key == "native" || key == "pro" {
+			continue
+		}
 		if rest != c.Name {
 			continue
 		}
@@ -137,24 +148,39 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 	}
 	w.Write(b)
 }
+func (a *aiManager) hasModel() bool {
+	for id, installed := range a.status.Installed {
+		if installed && id != "wasm" && id != "native" && id != "pro" {
+			return true
+		}
+	}
+	return false
+}
 func (a *aiManager) command(action, id string) {
 	s := &a.status
 	if action == "cancel" && a.cancel != nil {
 		a.cancel()
 		return
 	}
-	if _, ok := a.parts[id]; a.cancel != nil || id == "wasm" || !ok {
+	if _, ok := a.parts[id]; a.cancel != nil || id == "wasm" || id == "native" || !ok {
 		return
 	}
 	s.Error = ""
+	driver := "wasm"
+	if id == "pro" {
+		driver = "native"
+	}
 	switch action {
 	case "remove":
+		if id == "pro" {
+			a.engine.stop(false)
+		}
 		if err := a.remove(id); err != nil {
 			s.Error = err.Error()
 			return
 		}
-		if !s.Installed["lite"] && !s.Installed["full"] && !s.Installed["vocals"] {
-			if err := a.remove("wasm"); err != nil {
+		if id == "pro" || !a.hasModel() {
+			if err := a.remove(driver); err != nil {
 				s.Error = err.Error()
 			}
 		}
@@ -163,7 +189,7 @@ func (a *aiManager) command(action, id string) {
 		s.Total = 0
 		s.Bytes = 0
 		var list []string
-		for _, k := range []string{"wasm", id} {
+		for _, k := range []string{driver, id} {
 			if !s.Installed[k] {
 				list = append(list, k)
 				s.Total += a.parts[k].Size
@@ -186,8 +212,8 @@ func (a *aiManager) command(action, id string) {
 			a.Lock()
 			defer a.Unlock()
 			if err != nil {
-				if !s.Installed["lite"] && !s.Installed["full"] && !s.Installed["vocals"] {
-					a.remove("wasm")
+				if id == "pro" || !a.hasModel() {
+					a.remove(driver)
 				}
 				if ctx.Err() == nil {
 					s.Error = "No se completó la instalación. Comprueba tu conexión y el espacio disponible. " + err.Error()
@@ -265,4 +291,5 @@ func (a *aiManager) shutdown() {
 	}
 	a.Unlock()
 	a.pending.Wait()
+	a.engine.stop(true)
 }

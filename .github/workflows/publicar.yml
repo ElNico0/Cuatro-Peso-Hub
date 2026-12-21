@@ -32,7 +32,6 @@ jobs:
     permissions:
       contents: write
     env:
-      HUB_VERSION: 1.0.${{ github.run_number }}
       HUB_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
@@ -47,19 +46,15 @@ jobs:
           node-version: '24'
       - name: Preparar editor de recursos de Windows
         run: npm ci --prefix build --ignore-scripts --no-audit
-      - name: Probar, compilar y verificar el ZIP
-        run: python3 build/package.py
-      - name: Publicar la descarga del Hub
+      - name: Elegir versión y publicación
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          tag="v$HUB_VERSION"
-          if gh release view "$tag" --repo "$HUB_REPO" >/dev/null 2>&1; then
-            echo "La versión ya existe. Usa Run workflow para crear una nueva."
-            exit 1
-          fi
-          gh release create "$tag" "dist/Cuatro-Peso-Hub-$tag-Windows-x64.zip" "dist/Hub-indice.json" \
-            --repo "$HUB_REPO" --target "$GITHUB_SHA" --latest \
-            --title "Cuatro Peso Hub $tag" \
-            --notes "Windows x64 · Compilación de $GITHUB_SHA. Para instalar por primera vez, extrae el ZIP y abre Cuatro Peso Hub.exe. Hub-indice.json es para el actualizador."
+          python3 build/test_canal.py
+          python3 build/canal.py plan
+      - name: Probar, compilar y verificar el ZIP
+        run: python3 build/package.py
+      - name: Publicar el ZIP y su índice
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 build/canal.py publicar

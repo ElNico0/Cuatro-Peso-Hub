@@ -1,8 +1,8 @@
 {
  "name":"Cuatro Peso Vocalia",
- "description":"Separa la voz y el acompañamiento de una canción con IA local. Escucha, mezcla y guarda ambas pistas.",
+ "description":"Explora 53 categorías con Mega 53, aísla instrumentos y exporta pistas o mezclas sin conexión.",
  "category":"Audio",
  "icon":"music",
  "entry":"hub:vocalia",
- "version":"1.0.0"
+ "version":"2.0.0"
 }
