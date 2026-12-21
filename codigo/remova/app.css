@@ -32,3 +32,15 @@ aside{padding:18px;overflow:auto;scrollbar-width:thin}fieldset{min-width:0;paddi
 select,.wide,input{width:100%}input{accent-color:#a28bff;margin:0}.wide{margin-top:10px}.row button{flex:1;padding:8px 3px;font-size:12px}.selected{border-color:#a78dff;background:#372f56;color:#dfd6ff}#size{margin-bottom:12px}
 @media(max-width:880px){#setup{grid-template-columns:30% 1fr}#editor{grid-template-columns:minmax(0,1fr) 225px;gap:10px}main{padding:13px}aside{padding:12px}#editor{height:calc(100vh - 94px)}header{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#zoom{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+#zoom button{padding:5px 11px;font-size:12px;line-height:20px}
+#zoom #less,#zoom #more{font-size:18px;min-width:32px;padding-inline:5px}
+#zoom span{margin-left:auto;font-size:11px;color:var(--muted)}
+#factor{min-width:56px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px;color:#e9e5fa}
+#stage{touch-action:none;user-select:none}
+#stage canvas{transform-origin:50% 50%;object-fit:fill}
+#stage.move,#stage.move canvas{cursor:grab}
+#stage.drag,#stage.drag canvas{cursor:grabbing}
+#stage.move #cursor,#stage.drag #cursor{display:none}
+@media(max-width:970px){#zoom span{display:none}}
+@media(max-width:775px){#zoom{gap:4px}#zoom button{padding-inline:8px}}

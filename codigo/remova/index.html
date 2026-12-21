@@ -17,7 +17,14 @@
 <section id="editor" hidden>
  <div class="studio">
  <div class="toolbar"><span id="title">Vista previa</span><div class="grow"></div><button id="compare" disabled>Ver original</button></div>
- <div id="stage"><div id="empty"><h2>Arrastra una imagen aquí</h2><p>También puedes pegarla con Ctrl + V</p><button id="pick" class="accent">Elegir archivo</button> <button id="example">Probar ejemplo</button></div><canvas id="result" hidden></canvas><div id="cursor" hidden></div></div>
+ <div id="zoom" hidden>
+<button id="less" title="Alejar" aria-label="Alejar">−</button>
+<output id="factor" title="Ampliación relativa a la vista ajustada">100 %</output>
+<button id="more" title="Acercar" aria-label="Acercar">+</button>
+<button id="fit" title="Centrar y mostrar toda la foto (0)">Ajustar</button>
+<button id="hand" aria-pressed="false" title="Arrastra la foto sin pintar. También puedes mantener pulsada la barra espaciadora.">Mover</button>
+<span>Rueda para ampliar · Espacio + arrastre para mover</span></div>
+<div id="stage"><div id="empty"><h2>Arrastra una imagen aquí</h2><p>También puedes pegarla con Ctrl + V</p><button id="pick" class="accent">Elegir archivo</button> <button id="example">Probar ejemplo</button></div><canvas id="result" hidden></canvas><div id="cursor" hidden></div></div>
  <div class="foot"><span role="status" id="status">Listo para trabajar sin conexión</span><span id="dims"></span></div>
  </div>
  <aside>

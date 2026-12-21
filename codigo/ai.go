@@ -27,6 +27,11 @@ var components = map[string]component{
 	"full": {"u2net.onnx", sourceAI + "u2net.onnx", "8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491", 175997641},
 }
 
+var vocalParts = map[string]component{
+	"wasm":   components["wasm"],
+	"vocals": {"kuielab_a_vocals.onnx", "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/kuielab_a_vocals.onnx", "daba83c2ee1afee9139766ad64c9b6808d6b6f092fff04bed3338be50baac721", 29703204},
+}
+
 type aiStatus struct {
 	Installed    map[string]bool
 	Busy, Error  string
@@ -34,17 +39,21 @@ type aiStatus struct {
 }
 type aiManager struct {
 	sync.Mutex
-	dir     string
-	status  aiStatus
-	cancel  context.CancelFunc
-	client  *http.Client
-	pending sync.WaitGroup
+	dir, tool string
+	parts     map[string]component
+	status    aiStatus
+	cancel    context.CancelFunc
+	client    *http.Client
+	pending   sync.WaitGroup
 }
 
-func newAI(dir string) *aiManager {
-	a := &aiManager{dir: dir, client: &http.Client{Timeout: 25 * time.Minute}}
+func newAI(dir, tool string) *aiManager {
+	a := &aiManager{dir: dir, tool: tool, parts: components, client: &http.Client{Timeout: 25 * time.Minute}}
+	if tool == "vocalia" {
+		a.parts = vocalParts
+	}
 	a.status.Installed = map[string]bool{}
-	for k, c := range components {
+	for k, c := range a.parts {
 		f, e := os.Stat(filepath.Join(dir, c.Name))
 		a.status.Installed[k] = e == nil && f.Size() == c.Size
 	}
@@ -69,7 +78,7 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 		http.NotFound(w, r)
 		return
 	}
-	for _, c := range components {
+	for _, c := range a.parts {
 		if rest != c.Name {
 			continue
 		}
@@ -92,6 +101,10 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 		http.ServeContent(w, r, c.Name, time.Time{}, f)
 		return
 	}
+	if rest == "models" {
+		http.NotFound(w, r)
+		return
+	}
 	if rest == "" {
 		rest = "index.html"
 	}
@@ -101,7 +114,10 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 		w.Write(b)
 		return
 	}
-	b, err := assets.ReadFile("remova/" + rest)
+	b, err := assets.ReadFile(a.tool + "/" + rest)
+	if a.tool == "vocalia" && (rest == "ort.wasm.min.js" || rest == "ort-wasm-simd-threaded.mjs") {
+		b, err = assets.ReadFile("remova/" + rest)
+	}
 	if err != nil {
 		http.NotFound(w, r)
 		return
@@ -127,7 +143,7 @@ func (a *aiManager) command(action, id string) {
 		a.cancel()
 		return
 	}
-	if a.cancel != nil || (id != "lite" && id != "full") {
+	if _, ok := a.parts[id]; a.cancel != nil || id == "wasm" || !ok {
 		return
 	}
 	s.Error = ""
@@ -137,7 +153,7 @@ func (a *aiManager) command(action, id string) {
 			s.Error = err.Error()
 			return
 		}
-		if !s.Installed["lite"] && !s.Installed["full"] {
+		if !s.Installed["lite"] && !s.Installed["full"] && !s.Installed["vocals"] {
 			if err := a.remove("wasm"); err != nil {
 				s.Error = err.Error()
 			}
@@ -150,7 +166,7 @@ func (a *aiManager) command(action, id string) {
 		for _, k := range []string{"wasm", id} {
 			if !s.Installed[k] {
 				list = append(list, k)
-				s.Total += components[k].Size
+				s.Total += a.parts[k].Size
 			}
 		}
 		ctx, cancel := context.WithCancel(context.Background())
@@ -160,7 +176,7 @@ func (a *aiManager) command(action, id string) {
 			defer a.pending.Done()
 			var err error
 			for _, k := range list {
-				if err = a.fetch(ctx, components[k]); err != nil {
+				if err = a.fetch(ctx, a.parts[k]); err != nil {
 					break
 				}
 				a.Lock()
@@ -170,7 +186,7 @@ func (a *aiManager) command(action, id string) {
 			a.Lock()
 			defer a.Unlock()
 			if err != nil {
-				if !s.Installed["lite"] && !s.Installed["full"] {
+				if !s.Installed["lite"] && !s.Installed["full"] && !s.Installed["vocals"] {
 					a.remove("wasm")
 				}
 				if ctx.Err() == nil {
@@ -184,7 +200,7 @@ func (a *aiManager) command(action, id string) {
 	}
 }
 func (a *aiManager) remove(k string) error {
-	e := os.Remove(filepath.Join(a.dir, components[k].Name))
+	e := os.Remove(filepath.Join(a.dir, a.parts[k].Name))
 	if e != nil && !os.IsNotExist(e) {
 		return errors.New("No se pudo quitar el archivo. Cierra otras instancias e inténtalo otra vez.")
 	}
@@ -206,6 +222,18 @@ func (a *aiManager) fetch(ctx context.Context, c component) error {
 		return e
 	}
 	resp, e := a.client.Do(req)
+	// Retry transient failures once, before writing any bytes.
+	if e != nil || resp.StatusCode == 408 || resp.StatusCode >= 500 {
+		if resp != nil {
+			resp.Body.Close()
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Second):
+		}
+		resp, e = a.client.Do(req.Clone(ctx))
+	}
 	if e != nil {
 		return errors.New("No se pudo contactar con el servidor.")
 	}

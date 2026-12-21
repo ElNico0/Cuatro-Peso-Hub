@@ -1,6 +1,6 @@
 # Cuatro Peso Hub
 
-Biblioteca de escritorio para Windows 10 y 11 de 64 bits. Incluye Melodia, Pixora, Diálogos de Terraria, Subtoma y Remova en una sola ventana. Puedes mover pestañas, guardar favoritos y añadir accesos locales.
+Biblioteca de escritorio para Windows 10 y 11 de 64 bits. Incluye Melodia, Pixora, Diálogos de Terraria, Subtoma, Remova y Vocalia en una sola ventana. Puedes mover pestañas, guardar favoritos y añadir accesos locales.
 
 ## Usar el Hub
 
@@ -16,11 +16,24 @@ A partir de la v1.0.2 el actualizador descarga un índice pequeño, compara cada
 
 Las actualizaciones no conservan respaldos. Los archivos que cambian se mueven temporalmente durante la instalación y se retiran al terminar. Los proyectos adicionales de `apps`, los modelos y el perfil se guardan por separado. Las versiones anteriores a 1.0.2 siguen usando su antiguo actualizador hasta la primera migración.
 
+## Cuatro Peso Vocalia
+
+Al abrir Vocalia puedes elegir **Ahora no** o descargar la IA opcional de 40,9 MB. La instalación incluye el modelo KUIELab MDX-Net y su motor. Después funciona sin conexión. El audio se procesa en tu equipo. Desde **Gestionar IA → Desinstalar** puedes quitar ambos archivos sin afectar a Remova ni a las canciones exportadas.
+
+1. Arrastra una canción en MP3, WAV, FLAC u OGG o pulsa **Elegir audio**.
+2. Pulsa **Separar pistas**. Deja abierta la pestaña mientras usas el resto del Hub. Según el procesador, la separación puede tardar más que la duración de la canción. Puedes cancelar el proceso.
+3. Pulsa **Solo** en Voz o Instrumental para escuchar una pista. Pulsa de nuevo para escuchar ambas. Ajusta los volúmenes a tu gusto.
+4. Elige WAV de 16 bits o MP3 de 320 kbps. **Guardar** exporta una pista a su volumen original. **Guardar mezcla** respeta el volumen y el modo Solo.
+
+Se admite audio mono o estéreo de hasta 512 MB. La memoria necesaria depende de su duración. En canciones con coros, reverberación o voces superpuestas pueden quedar restos de sonido en ambas pistas.
+
 ## Remova
 
 Abre **Remova** y elige **Ahora no**, **Lite** o **Completo**. La primera instalación requiere conexión. Lite descarga 15,8 MB y Completo 187,2 MB, incluido el motor compartido de 11,2 MB. El motor se descarga una sola vez. Cada archivo se valida con SHA-256 y se guarda en `%APPDATA%\Cuatro Peso Hub\Remova`.
 
 Arrastra una foto, pégala o pulsa **Abrir imagen**. El recorte se calcula en el equipo y se puede retocar antes de guardar PNG o WebP. El fondo de vista previa no se exporta. La máscara se estima a 320 × 320 y se aplica a las dimensiones originales. La herramienta admite hasta 24 megapíxeles y 12 000 píxeles por lado. El pelo fino, los objetos translúcidos y las escenas con muchos sujetos pueden necesitar corrección.
+
+Usa la rueda sobre la imagen o las teclas `+` y `-` para ampliar la vista hasta el 1600 %. Para moverte sin pintar, mantén pulsada la barra espaciadora y arrastra, arrastra con el botón central o activa **Mover**. Pulsa `0` o **Ajustar** para regresar a la vista inicial. El zoom no modifica la resolución de salida.
 
 En **Gestionar IA** puedes instalar el otro modelo y desinstalar cualquiera de los dos. Quitar el último también retira el motor de IA. Las imágenes exportadas quedan intactas.
 

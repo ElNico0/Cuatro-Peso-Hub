@@ -49,7 +49,7 @@ type Hub struct {
 	State
 	dir, profile string
 	updates      *updater
-	ai           *aiManager
+	ai, vocal    *aiManager
 	art          map[string]string
 }
 
@@ -84,8 +84,8 @@ func within(dir, name string) bool {
 func (h *Hub) readApp(id string) (App, error) {
 	a := App{ID: id}
 	dir := filepath.Join(h.dir, "apps", id)
-	if id == "remova" {
-		dir = filepath.Join(h.dir, "codigo", "remova")
+	if id == "remova" || id == "vocalia" {
+		dir = filepath.Join(h.dir, "codigo", id)
 	}
 	if !slug.MatchString(id) || !within(dir, "app.json") {
 		return a, errors.New("revisa el nombre de la carpeta o app.json")
@@ -146,6 +146,8 @@ func priority(id string) string {
 		return "1"
 	case "dialogos":
 		return "2"
+	case "vocalia":
+		return "5"
 	case "remova":
 		return "4"
 	}
@@ -166,12 +168,15 @@ func (h *Hub) scan() error {
 		if !f.IsDir() || strings.HasPrefix(f.Name(), ".") {
 			continue
 		}
-		if f.Name() != "remova" {
+		if f.Name() != "remova" && f.Name() != "vocalia" {
 			ids = append(ids, f.Name())
 		}
 	}
 	if _, err := os.Stat(filepath.Join(h.dir, "codigo", "remova", "app.json")); err == nil {
 		ids = append(ids, "remova")
+	}
+	if _, err := os.Stat(filepath.Join(h.dir, "codigo", "vocalia", "app.json")); err == nil {
+		ids = append(ids, "vocalia")
 	}
 	for _, id := range ids {
 		a, err := h.readApp(id)
@@ -226,7 +231,8 @@ func newHub(dir, user string) (*Hub, error) {
 	}
 	h := &Hub{dir: root, profile: filepath.Join(user, "perfil.json")}
 	h.updates = newUpdater(root, h.profile)
-	h.ai = newAI(filepath.Join(user, "Remova"))
+	h.ai = newAI(filepath.Join(user, "Remova"), "remova")
+	h.vocal = newAI(filepath.Join(user, "Vocalia"), "vocalia")
 	h.Prefs = Preferences{Start: "home", Accent: "violet", Layout: "grid"}
 	b, e := os.ReadFile(h.profile)
 	if e == nil {
@@ -304,8 +310,8 @@ func (h *Hub) apply(q Request) error {
 		}
 		h.Recent[q.ID] = time.Now().UnixMilli()
 	case "folder":
-		if q.ID == "remova" {
-			return openLocal(filepath.Join(h.dir, "codigo", "remova"))
+		if q.ID == "remova" || q.ID == "vocalia" {
+			return openLocal(filepath.Join(h.dir, "codigo", q.ID))
 		}
 		if app != nil && app.Internal {
 			return openLocal(filepath.Join(h.dir, "apps", app.ID))

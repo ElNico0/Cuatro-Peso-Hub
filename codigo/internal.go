@@ -16,7 +16,7 @@ import (
 
 func builtin(id string) bool {
 	switch id {
-	case "remova", "melodia", "pixora", "dialogos", "subtoma":
+	case "vocalia", "remova", "melodia", "pixora", "dialogos", "subtoma":
 		return true
 	}
 	return false
@@ -76,6 +76,14 @@ func tools(h *Hub, host, prefix string) http.HandlerFunc {
 		}
 		if (rest == "" || rest == "index.html") && r.Header.Get("Sec-Fetch-Dest") != "iframe" {
 			http.NotFound(w, r)
+			return
+		}
+		if id == "vocalia" {
+			if rest == "mp3" {
+				melodia.VocalMP3(w, r, host)
+				return
+			}
+			h.vocal.handle(w, r, rest, host)
 			return
 		}
 		if id == "remova" {

@@ -1,5 +1,5 @@
 'use strict'
-let release={Phase:'idle',Version:'1.0.2',Repo:'',Auto:false}, updateTimer, sequence=0
+let release={Phase:'idle',Version:'1.0.3',Repo:'',Auto:false}, updateTimer, sequence=0
 const vlabel=v=>v==='1.0.0'?'v1.0':'v'+v
 const busyUpdate=()=>['checking','downloading','extracting','closing'].includes(release.Phase)
 function markUpdate(){

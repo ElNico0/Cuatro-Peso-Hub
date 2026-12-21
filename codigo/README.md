@@ -1,6 +1,6 @@
 # Cuatro Peso Hub
 
-Aplicación de escritorio para Windows x64. Go integra los cinco módulos, el catálogo y el perfil. Electron 45.8.2 presenta una interfaz con HTML, CSS y JavaScript locales. La librería de aplicaciones funciona sin cuentas y sin servidor central.
+Aplicación de escritorio para Windows x64. Go integra los seis módulos, el catálogo y el perfil. Electron 45.8.2 presenta una interfaz con HTML, CSS y JavaScript locales. La librería de aplicaciones funciona sin cuentas y sin servidor central.
 
 ## Compilar en Windows
 
@@ -78,6 +78,12 @@ No incluyas contraseñas ni rutas privadas en los proyectos compartidos. Cada ap
 
 Vuelve a compilar al modificar el código del Hub o la plantilla incorporada. Los cambios en paquetes de apps se detectan sin recompilar. La plantilla solo se aplica a proyectos nuevos.
 
+
+## Vocalia
+
+La interfaz está en `vocalia/`. El proceso de audio en `vocalia/worker.js` calcula la transformada de Fourier por ventanas, procesa bloques solapados con MDX-Net y devuelve la voz. En `vocalia/app.js` se obtiene el instrumental por diferencia y se mezclan las dos pistas a 44,1 kHz. El WAV se genera en la interfaz y `melodia/vocalia.go` convierte PCM estéreo a MP3 mediante el FFmpeg incluido. Para probar MP3 en Linux usa un ejecutable ffmpeg en apps/melodia/bin.
+
+Los dos gestores en `ai.go` usan carpetas independientes dentro del perfil. La interfaz de Vocalia reutiliza los scripts de ONNX Runtime de Remova, pero instala su propia copia de WASM bajo demanda. Consulta `vocalia/AVISOS.md` para ver las fuentes del modelo y de la portada.
 
 ## Herramientas integradas
 

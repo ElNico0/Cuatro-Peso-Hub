@@ -1,0 +1,8 @@
+{
+ "name":"Cuatro Peso Vocalia",
+ "description":"Separa la voz y el acompañamiento de una canción con IA local. Escucha, mezcla y guarda ambas pistas.",
+ "category":"Audio",
+ "icon":"music",
+ "entry":"hub:vocalia",
+ "version":"1.0.0"
+}

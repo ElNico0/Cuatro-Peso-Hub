@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuatro Peso Vocalia</title><link rel="stylesheet" href="app.css"><script defer src="app.js"></script></head>
+<body>
+<header><button id="back">← Volver</button><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Vocalia</strong><small>IA LOCAL</small><button id="manage" hidden>Gestionar IA</button></header>
+<main>
+<section class="intro" id="intro" hidden>
+ <div class="art"><span>CUATRO PESO &nbsp; / &nbsp; VOCALIA</span></div>
+ <div class="details"><small>INSTALACIÓN OPCIONAL</small><h1 id="headline">Instala la IA de Vocalia</h1>
+ <p>Separa la voz y los instrumentos de una canción. El audio se procesa en tu equipo, incluso sin conexión.</p>
+ <div class="item"><b>KUIELab MDX-Net</b><span>40,9 MB</span></div>
+ <p>Incluye el modelo y su motor de audio. Puedes desinstalarlos cuando quieras sin afectar a Remova.</p>
+ <div id="loading" hidden><progress id="loadBar" max="100"></progress><p id="amount"></p></div>
+ <div class="actions"><button id="install" class="primary">Instalar IA</button><button id="later">Ahora no</button></div>
+ </div>
+</section>
+<section id="workspace" hidden>
+ <div class="hero"><small>SEPARACIÓN DE PISTAS</small><h1>Voz e instrumental</h1><p>Convierte una canción en dos pistas independientes.</p></div>
+ <div id="drop">
+ <span class="bars big"><i></i><i></i><i></i><i></i><i></i></span>
+ <h2>Arrastra una canción aquí</h2><p>MP3, WAV, FLAC u OGG</p>
+ <button class="primary" id="choose">＋ Elegir audio</button>
+ </div>
+ <input type="file" accept=".mp3,.wav,.flac,.ogg,.opus,audio/*" hidden id="file">
+ <div id="project" hidden>
+ <div class="line"><div class="name"><h2 id="filename"></h2><span id="metadata"></span></div><button id="change">Cambiar audio</button><button id="separate" class="primary">Separar pistas</button></div>
+ <div id="job" hidden><div class="line"><span id="step" role="status"></span><button id="stop">Cancelar</button></div><progress id="bar" max="100"></progress><p>Puedes usar otra herramienta mientras se procesa. Mantén abierta la pestaña de Vocalia.</p></div>
+ <div id="player">
+ <div class="transport"><button id="play" class="primary" aria-label="Reproducir">▶</button><time id="current">0:00</time><input aria-label="Posición de reproducción" type="range" id="seek" value="0" min="0" max="100" step=".01"><time id="duration"></time></div>
+ <div id="tracks"></div>
+ <div id="output" hidden><div class="line"><label>Formato <select id="format"><option value="wav">WAV · 16 bits</option><option value="mp3">MP3 · 320 kbps</option></select></label><button id="mix" class="primary">Guardar mezcla</button></div><p id="guide">Pulsa «Solo» para aislar una pista. Los botones de cada pista guardan el audio separado. La mezcla usa los niveles que elegiste.</p></div>
+ </div></div>
+</section>
+<p id="error" role="alert"></p>
+</main>
+<dialog id="confirm"><h2>¿Desinstalar Vocalia?</h2><p>Se eliminarán el modelo y el motor de Vocalia. Se cerrará el proyecto actual. Tus archivos guardados seguirán en tu equipo.</p><div class="actions"><button id="keep">Cancelar</button><button class="remove" id="remove">Desinstalar</button></div></dialog>
+</body></html>

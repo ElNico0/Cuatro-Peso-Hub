@@ -21,6 +21,17 @@ requiere conexión. El procesamiento de imágenes es local y funciona sin intern
 En Gestionar IA puedes desinstalar los modelos y liberar el espacio.
 Al quitar el último se elimina el motor compartido.
 
+Usa la rueda o + y - para ampliar hasta el 1600 %. Con Espacio y arrastrar
+puedes mover la vista sin pintar. Pulsa 0 para ajustar la imagen.
+
+CUATRO PESO VOCALIA
+Elige Ahora no o instala la IA opcional de 40,9 MB. Después funciona sin conexión.
+Arrastra una canción y pulsa Separar pistas. Mantén abierta la pestaña mientras
+se procesa. Pulsa Solo para escuchar una pista. Guarda la voz, el instrumental
+o tu mezcla en WAV o MP3. Gestionar IA permite desinstalar la IA de Vocalia
+sin quitar la de Remova.
+
+NAVEGACIÓN
 Pulsa Volver dentro de cualquier herramienta para regresar a la biblioteca.
 También puedes pulsar el logo de Cuatro Peso Hub o usar Alt + flecha izquierda.
 Las pestañas permanecen abiertas con tus cambios mientras usas otra herramienta.
@@ -43,7 +54,7 @@ Guarda tus resultados antes de cerrar. Usa Ctrl+K para buscar en la biblioteca.
 • Diálogos de Terraria crea PNG transparentes con alineación y altura ajustables.
 • Subtoma divide guiones en subtítulos y conserva el último borrador local.
 
-Las cinco herramientas están compiladas en el Hub. Electron presenta las
+Las seis herramientas están compiladas en el Hub. Electron presenta las
 vistas en la ventana de Windows. Una conexión de bucle local en 127.0.0.1
 solo dura mientras el Hub está activo. Los auxiliares multimedia trabajan en
 segundo plano. Los accesos externos que agregues tú se abren con Windows.

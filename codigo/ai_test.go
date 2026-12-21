@@ -1,0 +1,71 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestVocaliaInstall(t *testing.T) {
+	root := t.TempDir()
+	remova := filepath.Join(root, "Remova")
+	if err := os.Mkdir(remova, 0700); err != nil {
+		t.Fatal(err)
+	}
+	original := filepath.Join(remova, components["wasm"].Name)
+	if err := os.WriteFile(original, []byte("untouched"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a := newAI(filepath.Join(root, "Vocalia"), "vocalia")
+	if a.status.Installed["vocals"] || len(a.parts) != 2 || a.parts["vocals"].Size == 0 {
+		t.Fatal("unexpected initial state")
+	}
+	a.parts = map[string]component{}
+	for id, c := range vocalParts {
+		c.Hash = fmt.Sprintf("%x", sha256.Sum256([]byte(id)))
+		c.Size = int64(len(id))
+		a.parts[id] = c
+	}
+	run := func(action, id string) {
+		a.Lock()
+		a.command(action, id)
+		a.Unlock()
+		a.pending.Wait()
+	}
+	bad := true
+	a.client.Transport = transport(func(req *http.Request) (*http.Response, error) {
+		body := "wasm"
+		if req.URL.String() == a.parts["vocals"].URL {
+			body = "vocals"
+			if bad {
+				body = "broken"
+			}
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	run("install", "lite")
+	if _, err := os.Stat(a.dir); !os.IsNotExist(err) {
+		t.Fatal("accepted unrelated model")
+	}
+	run("install", "vocals")
+	if files, err := os.ReadDir(a.dir); err != nil || len(files) != 0 || a.status.Error == "" {
+		t.Fatal("corrupt model accepted or temporary files left behind")
+	}
+	bad = false
+	run("install", "vocals")
+	if !a.status.Installed["wasm"] || !a.status.Installed["vocals"] || a.status.Error != "" || a.status.Bytes != a.status.Total {
+		t.Fatal(a.status)
+	}
+	run("remove", "vocals")
+	if files, err := os.ReadDir(a.dir); err != nil || len(files) != 0 {
+		t.Fatal("incomplete uninstall")
+	}
+	if data, err := os.ReadFile(original); err != nil || string(data) != "untouched" {
+		t.Fatal("affected Remova")
+	}
+}

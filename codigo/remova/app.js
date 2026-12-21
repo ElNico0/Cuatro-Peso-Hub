@@ -95,7 +95,7 @@ async function load(file){
   canvas.width=img.width;canvas.height=img.height
   mask=baseMask=null;history=[];$('soft').value=0;$('softValue').value='0 px'
   $('title').textContent=file.name||'Ejemplo.jpg';$('dims').textContent=img.width+' × '+img.height
-  $('empty').hidden=true;canvas.hidden=false;draw()
+  $('empty').hidden=true;canvas.hidden=false;fitPhoto();draw()
   process()
  }catch(e){lock(false);message(e.message.startsWith('Usa')?e.message:'Abre un archivo de imagen válido.')}
 }
@@ -139,7 +139,7 @@ function point(e){
  return [(e.clientX-r.left)*s,(e.clientY-r.top)*s,s]
 }
 function brush(e){
- if(!mask||running)return
+ if(!mask||running||moving||space||hand)return
  const [x,y,s]=point(e),z=+$('size').value,box=$('stage').getBoundingClientRect()
  $('cursor').hidden=false
  Object.assign($('cursor').style,{width:z+'px',height:z+'px',left:(e.clientX-box.left)+'px',top:(e.clientY-box.top)+'px'})
@@ -152,6 +152,7 @@ function brush(e){
 }
 canvas.onpointerdown=e=>{
  if(!mask||running||e.button!==0)return
+ if(hand||space||moving)return
  const last=layer(mask.width,mask.height);last.getContext('2d').drawImage(mask,0,0)
  history.push(last);if(history.length>Math.max(1,Math.min(10,Math.floor(30000000/(mask.width*mask.height)))))history.shift()
  canvas.setPointerCapture(e.pointerId);stroke=point(e);brush(e)
@@ -169,3 +170,70 @@ $('save').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  },'image/'+fmt,.96)
 }
+
+// The image and mask remain in source pixels. Only the preview is transformed.
+const stage=$('stage')
+let zoom=1,dx=0,dy=0,moving=null,space=false,hand=false
+function positionPhoto(){
+ if(!photo||!stage.clientWidth||!stage.clientHeight)return
+ const w=stage.clientWidth,h=stage.clientHeight,base=Math.min(1,w/photo.width,h/photo.height)
+ canvas.style.width=photo.width*base+'px';canvas.style.height=photo.height*base+'px'
+ const clamp=(shift,span)=>Math.sign(shift)*Math.min(Math.abs(shift),Math.max(0,span/2))
+ dx=clamp(dx,photo.width*base*zoom-w)
+ dy=clamp(dy,photo.height*base*zoom-h)
+ canvas.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')'
+ $('factor').value=Math.round(zoom*100)+' %'
+ $('less').disabled=zoom<=1;$('more').disabled=zoom>=16
+ $('hand').disabled=zoom<=1
+ if(zoom<=1)hand=false
+ updateCursor()
+}
+function updateCursor(){
+ $('cursor').hidden=true
+ $('hand').classList.toggle('selected',hand)
+ $('hand').setAttribute('aria-pressed',hand)
+ stage.classList.toggle('move',hand||space)
+ stage.classList.toggle('drag',!!moving)
+}
+function fitPhoto(){
+ $('zoom').hidden=false;zoom=1;dx=dy=0;hand=false;moving=null;positionPhoto()
+}
+function magnify(target,x=0,y=0){
+ if(!photo||stroke||moving)return
+ const next=Math.max(1,Math.min(16,target))
+ dx=x-(x-dx)*next/zoom;dy=y-(y-dy)*next/zoom
+ zoom=next;positionPhoto()
+}
+$('fit').onclick=fitPhoto
+$('more').onclick=()=>magnify(zoom*1.25)
+$('less').onclick=()=>magnify(zoom/1.25)
+$('hand').onclick=()=>{hand=!hand;updateCursor()}
+stage.addEventListener('wheel',e=>{
+ if(!photo||!e.deltaY)return
+ e.preventDefault()
+ const box=stage.getBoundingClientRect()
+ magnify(zoom*Math.pow(1.25,-Math.sign(e.deltaY)),e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2)
+ if(e.target===canvas&&!moving&&!hand&&!space)brush(e)
+},{passive:false})
+stage.addEventListener('pointerdown',e=>{
+ if(!photo||stroke||moving||!(e.button===1||(e.button===0&&(hand||space))))return
+ e.preventDefault();e.stopPropagation()
+ moving={x:e.clientX-dx,y:e.clientY-dy,id:e.pointerId};stage.setPointerCapture(e.pointerId);updateCursor()
+},true)
+stage.addEventListener('pointermove',e=>{
+ if(moving?.id!==e.pointerId)return
+ dx=e.clientX-moving.x;dy=e.clientY-moving.y;positionPhoto()
+})
+for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{
+ if(moving?.id===e.pointerId){moving=null;updateCursor()}
+})
+document.addEventListener('keydown',e=>{
+ if(!photo||$('editor').hidden||$('confirm').open||e.altKey||e.metaKey||e.ctrlKey||e.target.tagName==='SELECT')return
+ if(e.code==='Space'&&!stroke){e.preventDefault();space=true;updateCursor()}
+ if(e.key==='+'||e.key==='=')magnify(zoom*1.25)
+ if(e.key==='-')magnify(zoom/1.25)
+ if(e.key==='0')fitPhoto()
+})
+document.addEventListener('keyup',e=>{if(e.code==='Space'){space=false;updateCursor()}})
+window.addEventListener('blur',()=>{moving=null;stroke=null;space=false;updateCursor()})
+new ResizeObserver(positionPhoto).observe(stage)

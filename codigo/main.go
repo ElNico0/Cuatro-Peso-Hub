@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-//go:embed remova/* ui/* plantilla/* modules/*.inc
+//go:embed vocalia/* remova/* ui/* plantilla/* modules/*.inc
 var assets embed.FS
 
 func handler(h *Hub, host, prefix string) http.Handler {
@@ -127,6 +127,7 @@ func run() error {
 	e = show("http://" + host + start)
 	server.Close()
 	h.ai.shutdown()
+	h.vocal.shutdown()
 	err := h.updates.shutdown(e == nil)
 	if e != nil {
 		return e

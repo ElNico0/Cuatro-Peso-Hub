@@ -82,7 +82,7 @@ func TestDelta(t *testing.T) {
 			if err != nil || !newUpdater(h.dir, h.profile).view.Auto {
 				t.Fatal("preferencia", err)
 			}
-			tag := "v1.0.3"
+			tag := "v1.0.4"
 			repo := v.Repo
 			name := "Cuatro-Peso-Hub-" + tag + "-Windows-x64.zip"
 			doc := releaseIndex{Repository: repo, Version: tag[1:]}
