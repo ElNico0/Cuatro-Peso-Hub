@@ -10,6 +10,8 @@
  <p>Descarga solo lo que quieras usar. Después, todo el audio se procesa en tu equipo sin conexión.</p>
  <div id="packs">
  <div class="pack"><div><b>Profesional · Mega 53</b><span>53 categorías · Motor nativo independiente<br>Se recomiendan 9 GB de RAM libre</span></div><button id="pro">Instalar</button></div>
+ <div class="pack" id="pack-native-cuda" hidden><div><b>NVIDIA · CUDA (opcional)</b><span>Aceleración GPU para Profesional · Requiere CUDA/cuDNN</span></div><button id="native-cuda">Instalar</button></div>
+ <div class="pack" id="pack-native-rocm" hidden><div><b>AMD · ROCm / MIGraphX (opcional)</b><span>Aceleración GPU para Profesional en Linux · Requiere ROCm</span></div><button id="native-rocm">Instalar</button></div>
  <div class="pack"><div><b>Multipista</b><span>Voces, batería, bajo, guitarra, piano y otros</span></div><button id="multi" class="primary">Instalar</button></div>
  <div class="pack"><div><b>Voz e instrumental</b><span>Edición clásica de dos pistas</span></div><button id="vocals">Instalar</button></div>
  <div class="pack"><div><b>Principal y coros</b><span>Complemento para Multipista y el modo clásico</span></div><button id="kara">Instalar</button></div>
@@ -25,7 +27,7 @@
  <label id="extraLabel"><input id="extra" type="checkbox"> Separar voz principal y coros</label></div>
  <p id="hint"></p>
  <div id="studio" hidden>
-  <div class="line"><label>Procesamiento<select id="device"><option value="auto">Automático</option><option value="cpu">CPU</option><option value="dml">GPU · DirectML</option></select></label>
+  <div class="line"><label>Procesamiento<select id="device"><option value="auto">Automático</option><option value="cpu">CPU</option><option value="cuda">NVIDIA · CUDA</option><option value="rocm">AMD · ROCm (MIGraphX)</option><option value="dml">Windows · DirectML (NVIDIA/AMD)</option></select></label>
   <label>Calidad<select id="quality"><option value="fast">Rápida</option><option value="detail">Detallada</option></select></label>
   <button id="scan">Detectar instrumentos</button></div>
   <p id="machine"></p>

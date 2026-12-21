@@ -54,7 +54,14 @@ type aiManager struct {
 func newAI(dir, tool string) *aiManager {
 	a := &aiManager{dir: dir, tool: tool, parts: components, client: &http.Client{Timeout: 90 * time.Minute}}
 	if tool == "vocalia" {
-		a.parts = vocalParts
+		parts := make(map[string]component, len(vocalParts)+2)
+		for k, v := range vocalParts {
+			parts[k] = v
+		}
+		for k, v := range extraNativeParts() {
+			parts[k] = v
+		}
+		a.parts = parts
 	}
 	a.status.Installed = map[string]bool{}
 	for k, c := range a.parts {
@@ -87,7 +94,7 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 		return
 	}
 	for key, c := range a.parts {
-		if key == "native" || key == "pro" {
+		if key == "native" || key == "native-cuda" || key == "native-rocm" || key == "pro" {
 			continue
 		}
 		if rest != c.Name {
@@ -150,7 +157,7 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 }
 func (a *aiManager) hasModel() bool {
 	for id, installed := range a.status.Installed {
-		if installed && id != "wasm" && id != "native" && id != "pro" {
+		if installed && id != "wasm" && id != "native" && id != "native-cuda" && id != "native-rocm" && id != "pro" {
 			return true
 		}
 	}
@@ -162,6 +169,7 @@ func (a *aiManager) command(action, id string) {
 		a.cancel()
 		return
 	}
+	isExtraNative := id == "native-cuda" || id == "native-rocm"
 	if _, ok := a.parts[id]; a.cancel != nil || id == "wasm" || id == "native" || !ok {
 		return
 	}
@@ -169,17 +177,19 @@ func (a *aiManager) command(action, id string) {
 	driver := "wasm"
 	if id == "pro" {
 		driver = "native"
+	} else if isExtraNative {
+		driver = ""
 	}
 	switch action {
 	case "remove":
-		if id == "pro" {
+		if id == "pro" || isExtraNative {
 			a.engine.stop(false)
 		}
 		if err := a.remove(id); err != nil {
 			s.Error = err.Error()
 			return
 		}
-		if id == "pro" || !a.hasModel() {
+		if driver != "" && (id == "pro" || !a.hasModel()) {
 			if err := a.remove(driver); err != nil {
 				s.Error = err.Error()
 			}
@@ -189,7 +199,11 @@ func (a *aiManager) command(action, id string) {
 		s.Total = 0
 		s.Bytes = 0
 		var list []string
-		for _, k := range []string{driver, id} {
+		keys := []string{id}
+		if driver != "" {
+			keys = []string{driver, id}
+		}
+		for _, k := range keys {
 			if !s.Installed[k] {
 				list = append(list, k)
 				s.Total += a.parts[k].Size
@@ -212,7 +226,7 @@ func (a *aiManager) command(action, id string) {
 			a.Lock()
 			defer a.Unlock()
 			if err != nil {
-				if id == "pro" || !a.hasModel() {
+				if driver != "" && (id == "pro" || !a.hasModel()) {
 					a.remove(driver)
 				}
 				if ctx.Err() == nil {

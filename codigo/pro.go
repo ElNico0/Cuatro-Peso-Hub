@@ -13,8 +13,9 @@ import (
 )
 
 type hardware struct {
-	GPU                string
+	GPU, Vendor        string
 	VRAM, Free, Native int64
+	Backends           []string
 }
 type nativeProcess struct {
 	sync.Mutex
@@ -137,7 +138,15 @@ func (a *aiManager) professional(w http.ResponseWriter, r *http.Request, host st
 		w.WriteHeader(204)
 		return
 	}
-	if (mode != "cpu" && mode != "dml") || r.ContentLength != planes+8*blockSize {
+	if mode != "cpu" && mode != "dml" && mode != "cuda" && mode != "rocm" {
+		http.Error(w, "Bloque de audio no válido", 400)
+		return
+	}
+	if _, ok := nativeBundleFor(mode); !ok {
+		http.Error(w, "Motor no compatible con este sistema", 400)
+		return
+	}
+	if r.ContentLength != planes+8*blockSize {
 		http.Error(w, "Bloque de audio no válido", 400)
 		return
 	}
@@ -154,16 +163,24 @@ func (a *aiManager) professional(w http.ResponseWriter, r *http.Request, host st
 		}
 		count += int(b)
 	}
+	driverKey := "native"
+	if mode == "cuda" || mode == "rocm" {
+		driverKey = "native-" + mode
+	}
 	a.Lock()
-	ready := a.status.Installed["pro"] && a.status.Installed["native"]
+	ready := a.status.Installed["pro"] && a.status.Installed[driverKey]
 	a.Unlock()
 	if !ready {
-		http.Error(w, "Instala el modo Profesional desde Gestionar IA.", 409)
+		if driverKey == "native" {
+			http.Error(w, "Instala el modo Profesional desde Gestionar IA.", 409)
+		} else {
+			http.Error(w, "El motor "+mode+" no está instalado.", 409)
+		}
 		return
 	}
 	data, e := a.engine.infer(r.Context(), mode, buf, count)
 	if e != nil {
-		http.Error(w, "No se pudo usar el motor. Comprueba la RAM disponible y la instalación de Microsoft Visual C++ x64. Si persiste, reinstala Profesional.", 503)
+		http.Error(w, "No se pudo usar el motor ("+mode+"). Comprueba la RAM disponible, los controladores GPU y Visual C++ x64 / CUDA / ROCm según corresponda.", 503)
 		return
 	}
 	w.Header().Set("Content-Type", "application/octet-stream")

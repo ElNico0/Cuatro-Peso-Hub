@@ -43,9 +43,16 @@ function clearScan(){
  analysed=false;suggestions=[]
  for(const {label} of buttons)label.classList.remove('found')
 }
+const backendNames={cpu:'CPU',dml:'DirectML',cuda:'NVIDIA CUDA',rocm:'AMD ROCm (MIGraphX)'}
+const supported=b=>Array.isArray(machine.Backends)&&machine.Backends.includes(b)
+const readyBackend=b=>b==='cpu'||b==='dml'?!!modelsReady.native:!!modelsReady['native-'+b]
 function preferred(){
- if($('device').value==='cpu'||rememberCPU)return 'cpu'
- if($('device').value==='dml'||machine.VRAM>=5*G)return 'dml'
+ const sel=$('device').value
+ if(sel==='cpu'||rememberCPU)return 'cpu'
+ if(sel!=='auto'&&supported(sel))return sel
+ if(supported('cuda')&&readyBackend('cuda')&&(!machine.VRAM||machine.VRAM>=5*G))return 'cuda'
+ if(supported('rocm')&&readyBackend('rocm')&&(!machine.VRAM||machine.VRAM>=5*G))return 'rocm'
+ if(supported('dml')&&machine.VRAM>=5*G)return 'dml'
  return 'cpu'
 }
 function proUpdate(){
@@ -60,14 +67,19 @@ function proUpdate(){
  $('count').textContent=chosen.size+' de 53 categorías'
  $('memory').textContent=original?'Memoria adicional para las pistas ≈ '+(bytes<G/10?mb(bytes):gb(bytes)):'Abre una canción para detectar instrumentos.'
  $('notice').textContent=warn.join(' ')
- $('machine').textContent=[machine.GPU, machine.VRAM?gb(machine.VRAM)+' de video':'',machine.Free?gb(machine.Free)+' de RAM libre al abrir':'',preferred()==='cpu'?'Usará CPU':'Intentará DirectML'].filter(Boolean).join(' · ')
+ const mode=preferred()
+ const labelMode=mode==='cpu'?'Usará CPU':'Intentará '+backendNames[mode]+(readyBackend(mode)?'':' (opcional · instálalo en Gestionar IA)')
+ $('machine').textContent=[machine.GPU,machine.VRAM?gb(machine.VRAM)+' de video':'',machine.Free?gb(machine.Free)+' de RAM libre al abrir':'',labelMode].filter(Boolean).join(' · ')
  $('suggested').disabled=busy||!suggestions.length
  $('separate').disabled=busy||!chosen.size
  $('scan').disabled=busy||!original
 }
 callPro('info').then(r=>r.json()).then(info=>{
  machine=info
- $('device').querySelector('[value="dml"]').disabled=!info.GPU
+ for(const id of ['dml','cuda','rocm']){
+  const opt=$('device').querySelector('[value="'+id+'"]')
+  if(opt)opt.disabled=!(Array.isArray(info.Backends)&&info.Backends.includes(id))
+ }
  proUpdate()
 }).catch(()=>{})
 function abortPro(){
@@ -106,11 +118,18 @@ async function runPro(scan){
    for(let c=0;c<2;c++)samples.set(src[c].subarray(pos,pos+size),c*block)
    input.set(new Uint8Array(samples.buffer),planesCount)
    const label=(scan?'Análisis':'Separación')+' · '+(k+1)+' de '+positions.length
-   report((k?'':'Cargando Mega 53 · ')+label+' · '+(mode==='dml'?'DirectML':'CPU'),k?100*k/positions.length:null)
+   report((k?'':'Cargando Mega 53 · ')+label+' · '+backendNames[mode],k?100*k/positions.length:null)
    let res=await callPro(mode,input,job.signal)
-   if(!res.ok&&mode==='dml'&&res.status===503){
-    mode='cpu';rememberCPU=true;report('DirectML no disponible · Reintentando en CPU',null)
+   if(!res.ok&&mode!=='cpu'&&(res.status===503||res.status===409)){
+    const prev=backendNames[mode]
+    mode=(mode!=='dml'&&supported('dml'))?'dml':'cpu'
+    if(mode==='cpu')rememberCPU=true
+    report(prev+' no disponible · Reintentando en '+backendNames[mode],null)
     res=await callPro(mode,input,job.signal)
+    if(!res.ok&&mode!=='cpu'&&(res.status===503||res.status===409)){
+     mode='cpu';rememberCPU=true;report('GPU no disponible · Reintentando en CPU',null)
+     res=await callPro(mode,input,job.signal)
+    }
    }
    if(!res.ok)throw Error((await res.text()).trim())
    const y=new Float32Array(await res.arrayBuffer())
@@ -136,7 +155,7 @@ async function runPro(scan){
   controller=null;endJob()
   if(!scan){
    render(buffers,ids.map(i=>sources[i]))
-   $('metadata').textContent+=' · '+(mode==='cpu'?'CPU':'DirectML')
+   $('metadata').textContent+=' · '+backendNames[mode]
   }
  }catch(e){
   if(controller!==job)return

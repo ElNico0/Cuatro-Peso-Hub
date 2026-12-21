@@ -5,6 +5,7 @@ const back=()=>parent.postMessage('library',location.origin)
 let timer,installed=false,requesting=false,context,original,tracks=[],worker,busy=false,offset=0,epoch=0,playing=false,animation,solo=-1,filename='',tick
 let modelsReady={},removeId='',first=true,lastMode='',historyCut=[],startMark=0,endMark=0
 const packs={pro:['Profesional',1415950413],multi:['Multipista',136428532],vocals:['Voz e instrumental',29703204],kara:['Principal y coros',52786726]}
+const gpuPacks={'native-cuda':'NVIDIA · CUDA','native-rocm':'AMD · ROCm (MIGraphX)'}
 const mb=n=>(n/1e6).toFixed(1).replace('.',',')+' MB'
 $('back').onclick=back
 function screen(setup){
@@ -36,6 +37,22 @@ async function models(Action='status',ID=''){
     $('confirm').showModal()
    }
   }
+  for(const [id,name] of Object.entries(gpuPacks)){
+   const available=id in m
+   show('pack-'+id,available)
+   if(!available)continue
+   const b=$(id),ready=!!m[id]
+   b.textContent=ready?'Desinstalar':'Instalar'
+   b.setAttribute('aria-label',b.textContent+' · '+name)
+   b.className=ready?'remove':''
+   b.disabled=loading||(!ready&&!(m.pro&&m.native))
+   b.onclick=()=>{
+    if(!ready)return models('install',id)
+    removeId=id
+    $('warning').textContent='Se quitará «'+name+'». Tus archivos guardados se conservarán. Profesional seguirá funcionando con DirectML o CPU.'
+    $('confirm').showModal()
+   }
+  }
   if(first){screen(!installed||loading);first=false}
   if(!installed||loading)screen(true)
   $('headline').textContent=installed?'Gestionar IA':'Elige tu IA'
@@ -44,7 +61,8 @@ async function models(Action='status',ID=''){
   show('loading',loading);$('error').textContent=s.Error||''
   if(loading){
    $('loadBar').value=s.Bytes/Math.max(1,s.Total)*100
-   $('amount').textContent=packs[s.Busy][0]+' · '+mb(s.Bytes)+' de '+mb(s.Total)
+   const busyName=packs[s.Busy]?packs[s.Busy][0]:gpuPacks[s.Busy]||s.Busy
+   $('amount').textContent=busyName+' · '+mb(s.Bytes)+' de '+mb(s.Total)
    timer=setTimeout(()=>models(),400)
   }else{
    if(m.pro&&m.native&&!lastPro)lastMode='pro'
