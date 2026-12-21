@@ -12,10 +12,14 @@ En Ajustes pulsa Buscar actualizaciones. Puedes activar Buscar al iniciar.
 Las versiones se publican en github.com/ElNico0/Cuatro-Peso-Hub/releases.
 Necesitas conexión y una carpeta con permisos de escritura. Guarda tu trabajo
 y cierra las demás instancias antes de pulsar Instalar y reiniciar.
-Deja al menos 1,5 GB disponibles. El Hub conserva un respaldo por instalación.
-Cuando compruebes que todo funciona, puedes borrar los respaldos que ya no uses.
-Si necesitas volver atrás, abre el ejecutable de la carpeta Respaldo-v…
-Los proyectos adicionales permanecen en apps, en la carpeta original.
+El Hub descarga los archivos que cambian y no conserva respaldos.
+Los proyectos adicionales permanecen en apps. Mantén tu código en un clon separado.
+
+REMOVA
+Al abrirla, elige instalar la IA o pulsa Ahora no. La primera instalación
+requiere conexión. El procesamiento de imágenes es local y funciona sin internet.
+En Gestionar IA puedes desinstalar los modelos y liberar el espacio.
+Al quitar el último se elimina el motor compartido.
 
 Pulsa Volver dentro de cualquier herramienta para regresar a la biblioteca.
 También puedes pulsar el logo de Cuatro Peso Hub o usar Alt + flecha izquierda.
@@ -39,7 +43,7 @@ Guarda tus resultados antes de cerrar. Usa Ctrl+K para buscar en la biblioteca.
 • Diálogos de Terraria crea PNG transparentes con alineación y altura ajustables.
 • Subtoma divide guiones en subtítulos y conserva el último borrador local.
 
-Las cuatro herramientas están compiladas en el Hub. Electron presenta las
+Las cinco herramientas están compiladas en el Hub. Electron presenta las
 vistas en la ventana de Windows. Una conexión de bucle local en 127.0.0.1
 solo dura mientras el Hub está activo. Los auxiliares multimedia trabajan en
 segundo plano. Los accesos externos que agregues tú se abren con Windows.

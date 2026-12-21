@@ -1,0 +1,240 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
+type component struct {
+	Name, URL, Hash string
+	Size            int64
+}
+
+const sourceAI = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/"
+
+var components = map[string]component{
+	"wasm": {"ort-wasm-simd-threaded.wasm", "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.wasm", "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4", 11210254},
+	"lite": {"u2netp.onnx", sourceAI + "u2netp.onnx", "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8", 4574861},
+	"full": {"u2net.onnx", sourceAI + "u2net.onnx", "8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491", 175997641},
+}
+
+type aiStatus struct {
+	Installed    map[string]bool
+	Busy, Error  string
+	Bytes, Total int64
+}
+type aiManager struct {
+	sync.Mutex
+	dir     string
+	status  aiStatus
+	cancel  context.CancelFunc
+	client  *http.Client
+	pending sync.WaitGroup
+}
+
+func newAI(dir string) *aiManager {
+	a := &aiManager{dir: dir, client: &http.Client{Timeout: 25 * time.Minute}}
+	a.status.Installed = map[string]bool{}
+	for k, c := range components {
+		f, e := os.Stat(filepath.Join(dir, c.Name))
+		a.status.Installed[k] = e == nil && f.Size() == c.Size
+	}
+	return a
+}
+func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host string) {
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'")
+	if rest == "models" && r.Method == "POST" && r.Header.Get("Origin") == "http://"+host && r.Header.Get("Content-Type") == "application/json" {
+		var q struct{ Action, ID string }
+		if json.NewDecoder(io.LimitReader(r.Body, 512)).Decode(&q) != nil {
+			http.Error(w, "Solicitud no válida", 400)
+			return
+		}
+		a.Lock()
+		defer a.Unlock()
+		a.command(q.Action, q.ID)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(a.status)
+		return
+	}
+	if r.Method != "GET" {
+		http.NotFound(w, r)
+		return
+	}
+	for _, c := range components {
+		if rest != c.Name {
+			continue
+		}
+		f, e := os.Open(filepath.Join(a.dir, c.Name))
+		if e != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer f.Close()
+		sum := sha256.New()
+		if n, e := io.Copy(sum, io.LimitReader(f, c.Size+1)); e != nil || n != c.Size || fmt.Sprintf("%x", sum.Sum(nil)) != c.Hash {
+			http.Error(w, "Archivo de IA dañado. Desinstala y vuelve a instalar.", 409)
+			return
+		}
+		if rest == components["wasm"].Name {
+			w.Header().Set("Content-Type", "application/wasm")
+		} else {
+			w.Header().Set("Content-Type", "application/octet-stream")
+		}
+		http.ServeContent(w, r, c.Name, time.Time{}, f)
+		return
+	}
+	if rest == "" {
+		rest = "index.html"
+	}
+	if rest == "inter.woff2" {
+		b, _ := assets.ReadFile("ui/inter.woff2")
+		w.Header().Set("Content-Type", "font/woff2")
+		w.Write(b)
+		return
+	}
+	b, err := assets.ReadFile("remova/" + rest)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	switch filepath.Ext(rest) {
+	case ".js", ".mjs":
+		w.Header().Set("Content-Type", "text/javascript")
+	case ".css":
+		w.Header().Set("Content-Type", "text/css")
+	case ".html":
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	case ".jpg":
+		w.Header().Set("Content-Type", "image/jpeg")
+	default:
+		http.NotFound(w, r)
+		return
+	}
+	w.Write(b)
+}
+func (a *aiManager) command(action, id string) {
+	s := &a.status
+	if action == "cancel" && a.cancel != nil {
+		a.cancel()
+		return
+	}
+	if a.cancel != nil || (id != "lite" && id != "full") {
+		return
+	}
+	s.Error = ""
+	switch action {
+	case "remove":
+		if err := a.remove(id); err != nil {
+			s.Error = err.Error()
+			return
+		}
+		if !s.Installed["lite"] && !s.Installed["full"] {
+			if err := a.remove("wasm"); err != nil {
+				s.Error = err.Error()
+			}
+		}
+	case "install":
+		s.Busy = id
+		s.Total = 0
+		s.Bytes = 0
+		var list []string
+		for _, k := range []string{"wasm", id} {
+			if !s.Installed[k] {
+				list = append(list, k)
+				s.Total += components[k].Size
+			}
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		a.cancel = cancel
+		a.pending.Add(1)
+		go func() {
+			defer a.pending.Done()
+			var err error
+			for _, k := range list {
+				if err = a.fetch(ctx, components[k]); err != nil {
+					break
+				}
+				a.Lock()
+				s.Installed[k] = true
+				a.Unlock()
+			}
+			a.Lock()
+			defer a.Unlock()
+			if err != nil {
+				if !s.Installed["lite"] && !s.Installed["full"] {
+					a.remove("wasm")
+				}
+				if ctx.Err() == nil {
+					s.Error = "No se completó la instalación. Comprueba tu conexión y el espacio disponible. " + err.Error()
+				}
+			}
+			cancel()
+			a.cancel = nil
+			s.Busy = ""
+		}()
+	}
+}
+func (a *aiManager) remove(k string) error {
+	e := os.Remove(filepath.Join(a.dir, components[k].Name))
+	if e != nil && !os.IsNotExist(e) {
+		return errors.New("No se pudo quitar el archivo. Cierra otras instancias e inténtalo otra vez.")
+	}
+	a.status.Installed[k] = false
+	return nil
+}
+func (a *aiManager) Write(b []byte) (int, error) {
+	a.Lock()
+	a.status.Bytes += int64(len(b))
+	a.Unlock()
+	return len(b), nil
+}
+func (a *aiManager) fetch(ctx context.Context, c component) error {
+	if e := os.MkdirAll(a.dir, 0700); e != nil {
+		return e
+	}
+	req, e := http.NewRequestWithContext(ctx, "GET", c.URL, nil)
+	if e != nil {
+		return e
+	}
+	resp, e := a.client.Do(req)
+	if e != nil {
+		return errors.New("No se pudo contactar con el servidor.")
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	f, e := os.CreateTemp(a.dir, ".instalar-*")
+	if e != nil {
+		return e
+	}
+	defer os.Remove(f.Name())
+	sum := sha256.New()
+	n, e := io.Copy(io.MultiWriter(f, sum, a), io.LimitReader(resp.Body, c.Size+1))
+	ce := f.Close()
+	if e != nil || ce != nil || n != c.Size || fmt.Sprintf("%x", sum.Sum(nil)) != c.Hash {
+		return errors.New("El archivo no superó la comprobación SHA-256.")
+	}
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return os.Rename(f.Name(), filepath.Join(a.dir, c.Name))
+}
+
+func (a *aiManager) shutdown() {
+	a.Lock()
+	if a.cancel != nil {
+		a.cancel()
+	}
+	a.Unlock()
+	a.pending.Wait()
+}

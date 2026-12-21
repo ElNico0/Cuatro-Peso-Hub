@@ -16,7 +16,7 @@ import (
 
 func builtin(id string) bool {
 	switch id {
-	case "melodia", "pixora", "dialogos", "subtoma":
+	case "remova", "melodia", "pixora", "dialogos", "subtoma":
 		return true
 	}
 	return false
@@ -48,6 +48,7 @@ func session(next http.Handler, host, prefix, start string) http.Handler {
 
 func tools(h *Hub, host, prefix string) http.HandlerFunc {
 	base := prefix + "tool/"
+	remover := h.ai
 	music := melodia.Handler(host, base+"melodia/")
 	var lock sync.Mutex
 	draft := filepath.Join(filepath.Dir(h.profile), "subtoma.json")
@@ -75,6 +76,10 @@ func tools(h *Hub, host, prefix string) http.HandlerFunc {
 		}
 		if (rest == "" || rest == "index.html") && r.Header.Get("Sec-Fetch-Dest") != "iframe" {
 			http.NotFound(w, r)
+			return
+		}
+		if id == "remova" {
+			remover.handle(w, r, rest, host)
 			return
 		}
 		if id == "melodia" {

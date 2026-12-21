@@ -1,0 +1,8 @@
+{
+ "name":"Remova",
+ "description":"Elimina el fondo de tus fotos con IA local, retoca los bordes y exporta la imagen con transparencia.",
+ "category":"Diseño",
+ "entry":"hub:remova",
+ "version":"1.0.0",
+ "icon":"sparkles"
+}

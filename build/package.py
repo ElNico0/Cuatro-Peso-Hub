@@ -1,9 +1,10 @@
 """Produce the public Windows x64 release from a clean checkout."""
 import hashlib, json, os, re, shutil, subprocess, tempfile, zipfile
 from pathlib import Path
+from indexer import digest,make_index
 root = Path(__file__).resolve().parents[1]
 os.chdir(root)
-version = os.getenv('HUB_VERSION','1.0.0')
+version = os.getenv('HUB_VERSION','1.0.2')
 repo = os.getenv('HUB_REPO','ElNico0/Cuatro-Peso-Hub')
 if not re.fullmatch(r'\d+\.\d+\.\d+',version) or max(map(int,version.split('.'))) > 65535:
     raise ValueError('Versión no válida')
@@ -22,8 +23,8 @@ def get(name,sha,url):
             raise ValueError('SHA-256 incorrecto. Revisa o borra '+str(f))
     return f
 
-def brand(src,dst):
-    subprocess.run(['node','build/brand.mjs',src,dst,version],check=True)
+def brand(src,dst,stamp=version):
+    subprocess.run(['node','build/brand.mjs',src,dst,stamp],check=True)
 def run(*args,**options):
     subprocess.run(args,cwd='codigo',check=True,**options)
 
@@ -57,7 +58,8 @@ with tempfile.TemporaryDirectory(dir=dist) as d:
         for n in z.namelist():
             if n!='resources/default_app.asar': z.extract(n,motor)
     (motor/'electron_wer.dll').rename(motor/'Cuatro Peso Hub_wer.dll')
-    brand(motor/'electron.exe',motor/'Cuatro Peso Hub.exe')
+    # Preserve the exact resources shipped in v1.0.1 until the engine changes.
+    brand(motor/'electron.exe',motor/'Cuatro Peso Hub.exe','1.0.1')
     (motor/'electron.exe').unlink()
     pkg=motor/'resources/app/package.json'
     pkg.write_text(json.dumps(dict(json.loads(pkg.read_bytes()),version=version),indent=2)+'\n',encoding='utf8')
@@ -66,13 +68,15 @@ with tempfile.TemporaryDirectory(dir=dist) as d:
     run('go','build','-buildvcs=false','-mod=vendor','-trimpath','-ldflags',flags,'-o',temp/'hub.exe','.',
         env=dict(os.environ,GOOS='windows',GOARCH='amd64',CGO_ENABLED='0'))
     brand(temp/'hub.exe',app/'Cuatro Peso Hub.exe')
-    (app/'release.json').write_text(json.dumps(dict(version=version,repository=repo)),encoding='utf8')
+    inventory={p.relative_to(app).as_posix():digest(p) for p in sorted(app.rglob('*')) if p.is_file()}
+    (app/'release.json').write_text(json.dumps(dict(version=version,repository=repo,inventory=inventory)),encoding='utf8')
     target=dist/f'Cuatro-Peso-Hub-v{version}-Windows-x64.zip'
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for path in sorted(app.rglob('*')):
             if path.is_file():z.write(path,path.relative_to(temp))
     with zipfile.ZipFile(target) as z:
         if z.testzip():raise ValueError('ZIP dañado')
+    make_index(app,target,version,repo)
     run('go','test','-mod=vendor','-buildvcs=false','-count=1','-run','^TestRealRelease$','.',
         env=dict(os.environ,HUB_TEST_ZIP=str(target),HUB_TEST_TAG='v'+version,HUB_TEST_REPO=repo))
     print(target)

@@ -49,6 +49,7 @@ type Hub struct {
 	State
 	dir, profile string
 	updates      *updater
+	ai           *aiManager
 	art          map[string]string
 }
 
@@ -83,6 +84,9 @@ func within(dir, name string) bool {
 func (h *Hub) readApp(id string) (App, error) {
 	a := App{ID: id}
 	dir := filepath.Join(h.dir, "apps", id)
+	if id == "remova" {
+		dir = filepath.Join(h.dir, "codigo", "remova")
+	}
 	if !slug.MatchString(id) || !within(dir, "app.json") {
 		return a, errors.New("revisa el nombre de la carpeta o app.json")
 	}
@@ -142,6 +146,8 @@ func priority(id string) string {
 		return "1"
 	case "dialogos":
 		return "2"
+	case "remova":
+		return "4"
 	}
 	return "3"
 }
@@ -155,13 +161,22 @@ func (h *Hub) scan() error {
 	h.Changes = nil
 	h.art = make(map[string]string)
 	versions := map[string]string{}
+	ids := []string{}
 	for _, f := range folders {
 		if !f.IsDir() || strings.HasPrefix(f.Name(), ".") {
 			continue
 		}
-		a, err := h.readApp(f.Name())
+		if f.Name() != "remova" {
+			ids = append(ids, f.Name())
+		}
+	}
+	if _, err := os.Stat(filepath.Join(h.dir, "codigo", "remova", "app.json")); err == nil {
+		ids = append(ids, "remova")
+	}
+	for _, id := range ids {
+		a, err := h.readApp(id)
 		if err != nil {
-			h.Warnings = append(h.Warnings, f.Name()+" · "+err.Error())
+			h.Warnings = append(h.Warnings, id+" · "+err.Error())
 			continue
 		}
 		h.Apps = append(h.Apps, a)
@@ -211,6 +226,7 @@ func newHub(dir, user string) (*Hub, error) {
 	}
 	h := &Hub{dir: root, profile: filepath.Join(user, "perfil.json")}
 	h.updates = newUpdater(root, h.profile)
+	h.ai = newAI(filepath.Join(user, "Remova"))
 	h.Prefs = Preferences{Start: "home", Accent: "violet", Layout: "grid"}
 	b, e := os.ReadFile(h.profile)
 	if e == nil {
@@ -288,6 +304,9 @@ func (h *Hub) apply(q Request) error {
 		}
 		h.Recent[q.ID] = time.Now().UnixMilli()
 	case "folder":
+		if q.ID == "remova" {
+			return openLocal(filepath.Join(h.dir, "codigo", "remova"))
+		}
 		if app != nil && app.Internal {
 			return openLocal(filepath.Join(h.dir, "apps", app.ID))
 		}

@@ -1,6 +1,6 @@
 # Cuatro Peso Hub
 
-Aplicación de escritorio para Windows x64. Go integra los cuatro módulos, el catálogo y el perfil. Electron 45.8.2 presenta una interfaz con HTML, CSS y JavaScript locales. La librería de aplicaciones funciona sin cuentas y sin servidor central.
+Aplicación de escritorio para Windows x64. Go integra los cinco módulos, el catálogo y el perfil. Electron 45.8.2 presenta una interfaz con HTML, CSS y JavaScript locales. La librería de aplicaciones funciona sin cuentas y sin servidor central.
 
 ## Compilar en Windows
 
@@ -30,7 +30,11 @@ El script compilar.bat permite probar cambios de Go en una copia local del paque
 
 En Ajustes puedes buscar versiones y activar la comprobación al inicio. La consulta utiliza la API pública de GitHub. Cada descarga exige una versión estable más reciente y el ZIP de Windows x64 de ese repositorio, con el tamaño y el SHA-256 que publica GitHub. El instalador comprueba el manifiesto y las rutas. La integridad depende de la cuenta, los permisos del repositorio y GitHub. El binario se distribuye sin firma de Windows.
 
-Después de confirmar, el Hub se cierra y un auxiliar sustituye el ejecutable, motor, codigo, las cuatro herramientas integradas, LEEME.txt y release.json. Se conserva una carpeta Respaldo-v… con los archivos anteriores. Los proyectos adicionales en apps y el perfil se mantienen. Guarda tus cambios de desarrollo en un clon de Git separado antes de actualizar. En caso de problemas cierra todas las instancias y recupera la versión desde su respaldo.
+El empaquetador añade a Releases `Hub-indice.json`. Cada entrada guarda la ruta, el tamaño, la posición en el ZIP, la longitud comprimida y el SHA-256 del archivo final. El cliente compara los archivos locales y solicita intervalos HTTP con respuesta 206. Cada intervalo se descomprime por separado. Un servidor que envía todo el archivo queda rechazado. Al actualizar Electron, revisa también el identificador de su recurso de Windows. Se mantiene el de la compilación 1.0.1 mientras el motor permanezca idéntico.
+
+El auxiliar de Windows aplica los archivos verificados al cerrar la ventana. Mueve temporalmente las piezas sustituidas para poder revertir un error de instalación. Al terminar no conserva copias de la versión anterior. Solo se retiran archivos obsoletos presentes en el inventario de la instalación anterior cuyo contenido siga intacto. Mantén tus modificaciones en un clon de Git separado.
+
+Remova se encuentra en `codigo/remova` para mantener la compatibilidad con el instalador 1.0.1. Su interfaz y el código de ONNX Runtime Web se integran al compilar. Los modelos y el binario WASM se descargan bajo demanda con las rutas, tamaños y SHA-256 de `ai.go`. Consulta las licencias y la atribución en `remova/AVISOS.md`.
 
 El iniciador Go conserva el servidor local mientras la ventana está abierta. El motor recibe una dirección local de un solo uso por el entorno del proceso hijo. Se deshabilita la integración de Node en las vistas y se limita la navegación al origen de esta sesión. Las descargas de medios públicos siguen a cargo del módulo Go. El perfil del Hub se conserva en la misma carpeta que en la versión 2.0.
 

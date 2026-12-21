@@ -59,7 +59,7 @@ jobs:
             echo "La versión ya existe. Usa Run workflow para crear una nueva."
             exit 1
           fi
-          gh release create "$tag" "dist/Cuatro-Peso-Hub-$tag-Windows-x64.zip" \
+          gh release create "$tag" "dist/Cuatro-Peso-Hub-$tag-Windows-x64.zip" "dist/Hub-indice.json" \
             --repo "$HUB_REPO" --target "$GITHUB_SHA" --latest \
             --title "Cuatro Peso Hub $tag" \
-            --notes "Windows x64 · Compilación de $GITHUB_SHA. Extrae el ZIP completo y abre Cuatro Peso Hub.exe."
+            --notes "Windows x64 · Compilación de $GITHUB_SHA. Para instalar por primera vez, extrae el ZIP y abre Cuatro Peso Hub.exe. Hub-indice.json es para el actualizador."

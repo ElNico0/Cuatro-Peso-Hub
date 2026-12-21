@@ -1,5 +1,5 @@
 'use strict'
-let release={Phase:'idle',Version:'1.0.0',Repo:'',Auto:false}, updateTimer, sequence=0
+let release={Phase:'idle',Version:'1.0.2',Repo:'',Auto:false}, updateTimer, sequence=0
 const vlabel=v=>v==='1.0.0'?'v1.0':'v'+v
 const busyUpdate=()=>['checking','downloading','extracting','closing'].includes(release.Phase)
 function markUpdate(){
@@ -13,11 +13,11 @@ function updatePanel(){
  const pct=Math.min(100,Math.floor(100*Bytes/Math.max(Size,1)))
  const mb=v=>(v/1048576).toFixed(1).replace('.',',')+' MB'
  const status={
-  idle:'Busca nuevas versiones en GitHub Releases.',
-  checking:'Consultando la última versión publicada…',
-  available:Tag+' disponible · '+mb(Size),
+  idle:'Se descargarán solo los archivos modificados.',
+  checking:'Buscando cambios y comparando archivos…',
+  available:Tag+' disponible · '+release.Count+' archivos · '+mb(Size),
   downloading:'Descargando '+Tag+' · '+mb(Bytes)+' de '+mb(Size)+' · '+pct+' %',
-  extracting:'SHA-256 verificado. Preparando los archivos…',
+  extracting:'Comprobando los archivos descargados…',
   ready:Tag+' verificada y lista para instalar.',
   current:'Ya tienes la última versión disponible.',
   closing:'Cierra la ventana si el Hub no se reinicia automáticamente.',
@@ -63,7 +63,7 @@ async function startUpdates(){
 }
 async function updateAction(action,id){
  if(action==='update-confirm'){
-  popup('¿Instalar '+id+' y reiniciar?', '<p>Guarda tus cambios y espera a que terminen las conversiones. Se cerrarán las pestañas abiertas.</p><p>El Hub guardará una copia de la versión anterior en su carpeta. Tus favoritos, preferencias y proyectos adicionales se conservarán.</p><div class="path">'+esc(release.Repo)+'</div><div class="actions">'+btn('close','','','Cancelar')+btn('update-install',id,'rotate-ccw','Instalar y reiniciar','primary')+'</div>')
+  popup('¿Instalar '+id+' y reiniciar?', '<p>Guarda tus cambios y espera a que terminen las conversiones. Se cerrarán las pestañas abiertas.</p><p>Solo se aplicarán los cambios. No se conservará una copia anterior. Tus favoritos, preferencias y proyectos adicionales se conservarán.</p><div class="path">'+esc(release.Repo)+'</div><div class="actions">'+btn('close','','','Cancelar')+btn('update-install',id,'rotate-ccw','Instalar y reiniciar','primary')+'</div>')
   return
  }
  await syncUpdate(action,id)

@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const icon=name=>'<svg aria-hidden="true"><use href="icons.svg#'+name+'"/></svg>'
 const pages={home:['Inicio','house'],all:['Biblioteca','library-big'],favorites:['Favoritos','star'],recent:['Recientes','history'],dev:['Desarrollo','code-xml'],settings:['Ajustes','settings']}
-const symbols=['audio-lines','layers','message-square-text','app-window','music','image','video','wrench','gamepad-2','code-xml','brush','box','puzzle','type','notebook-pen']
+const symbols=['audio-lines','layers','message-square-text','app-window','music','image','video','wrench','gamepad-2','code-xml','brush','box','puzzle','type','notebook-pen','sparkles']
 const colors=['#b79aff','#82c9ff','#68e2b1','#ffa388','#ef95dd']
 let state,page='home',slide=0,timer,dialogTimer,sort='default'
 const find=id=>state.Apps.find(a=>a.ID===id)
@@ -114,7 +114,7 @@ function settings(){
  setting('Al iniciar','Elige qué sección quieres ver al abrir el Hub.',select('Start',['home','all','favorites','recent'].map(k=>[k,pages[k][0]]),p.Start))+
  setting('Historial local','Borra las últimas aperturas y conserva tus favoritos.',btn('clear','','trash-2','Borrar historial'))+
  setting('Actualizar biblioteca','Vuelve a leer las carpetas de aplicaciones y sus versiones.',btn('scan','','refresh-cw','Actualizar'))+'</section>'+reports()+
- '<section class="panel"><h2>'+icon('info')+'Cuatro Peso Hub</h2><p>Los ajustes y accesos se guardan en tu perfil de Windows. Las cuatro herramientas incluidas se abren en pestañas internas. Los accesos externos que agregues se abren con Windows.</p>'+btn('folder','@docs','book-open','Guía de uso')+'</section>'
+ '<section class="panel"><h2>'+icon('info')+'Cuatro Peso Hub</h2><p>Los ajustes y accesos se guardan en tu perfil de Windows. Las cinco herramientas incluidas se abren en pestañas internas. Los accesos externos que agregues se abren con Windows.</p>'+btn('folder','@docs','book-open','Guía de uso')+'</section>'
 }
 function dev(){
  return '<section class="panel"><h2>'+icon('code-xml')+'Crear una aplicación</h2><p>Empieza con un contador de texto funcional. El Hub creará una carpeta en <code>apps</code> con una página HTML editable y su archivo de configuración. Cambia la página para convertirla en tu propio programa.</p>'+btn('new','','plus','Crear proyecto','primary')+'</section>'+
@@ -263,7 +263,7 @@ function openTool(id){
 }
 
 function renderTabs(){
- const short={melodia:'Melodia',dialogos:'Diálogos',pixora:'Pixora',subtoma:'Subtoma'}
+ const short={melodia:'Melodia',dialogos:'Diálogos',pixora:'Pixora',subtoma:'Subtoma',remova:'Remova'}
  $('#tabs').innerHTML=Array.from(mounted,([k,frame])=>{
   const app=find(k),name=esc(frame.title),selected=k===active
   return '<div class="hubTab'+(selected?' selected':'')+'">'+

@@ -1,0 +1,34 @@
+@font-face{font-family:Inter;src:url(inter.woff2)}
+*{box-sizing:border-box}body,button,input,select{font:500 13px/1.5 Inter,system-ui;color:#f6f5ff}
+body{margin:0;background:#101118;color-scheme:dark;--muted:#aaaec1;--line:#30323f;--violet:#7956ed}
+[hidden]{display:none!important}
+header,.row,.toolbar,.foot,.model{display:flex;align-items:center;gap:10px}header{height:68px;border-bottom:1px solid var(--line);background:#161720;padding:0 24px}
+b{font-size:21px;letter-spacing:-.9px;margin-left:8px}small,.pill,.photo div{font-size:10px;letter-spacing:1.55px;font-weight:720;color:#bcafff}
+.pill{font-size:9px;padding:4px 8px;border-radius:7px;background:#302850;letter-spacing:1px}
+button,select{background:#282a38;border:1px solid #ffffff0c;border-radius:9px;cursor:pointer;padding:9px 14px;font-weight:610;transition:filter .2s,transform .2s}
+button:hover:enabled{filter:brightness(1.22);transform:translateY(-1px)}button:disabled,fieldset:disabled{opacity:.48;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid #bfa8ff}.accent{background:var(--violet);color:white}
+.grow{flex:1}main{padding:24px;min-height:calc(100vh - 68px);display:grid}
+#setup,#editor{animation:show .24s ease-out}
+@keyframes show{from{opacity:.45;transform:translateY(6px)}}
+#setup{display:grid;grid-template-columns:39% 1fr;width:min(920px,100%);border-radius:22px;margin:auto;overflow:hidden;background:#1b1d28;border:1px solid var(--line)}
+.photo{background:linear-gradient(transparent 60%,#090912bb),url(cover.jpg) center/cover;display:flex;align-items:end;padding:26px}
+.photo div{color:white}.sheet{padding:clamp(22px,3.5vw,46px)}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,2.45vw,30px);letter-spacing:-1px;margin:9px 0}
+h2{font-size:20px;letter-spacing:-.55px}p{color:var(--muted);font-weight:440;margin:6px 0 20px;line-height:1.65}
+.model{padding:16px 0;border-top:1px solid var(--line);justify-content:space-between}.model strong{font-size:15px;display:block}.model span{color:var(--muted);font-size:12px;display:block;margin-top:4px}
+.model .ok{color:#72dbad}.model button{min-width:93px}.red,#remove{color:#ffb4b4;background:#452934}
+#space{font-size:12px;margin:9px 0 18px}#failure{color:#ffb5aa}#failure:empty{display:none}
+progress{width:100%;accent-color:#bcaaff;margin:8px 0}dialog{max-width:400px;padding:25px;border-radius:17px;border:1px solid var(--line);background:#1c1d29}dialog::backdrop{background:#080810ba}
+#editor{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:18px;height:calc(100vh - 116px);min-height:350px}
+.studio,aside{background:#191b25;border-radius:15px;border:1px solid var(--line);min-width:0}
+.studio{display:flex;flex-direction:column;padding:0 14px}.toolbar{height:60px}.toolbar button{padding:6px 12px;flex-shrink:0}#title{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.foot{min-height:46px;font-size:12px;justify-content:space-between;color:var(--muted)}#dims{white-space:nowrap}
+#stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden;background:#101118}
+#stage.over{outline:2px dashed #baacff}
+#empty{text-align:center;padding:14px}canvas{display:block;max-width:100%;max-height:100%;object-fit:contain;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#373845 0 25%,#2a2c38 0 50%) 0 0/22px 22px}
+#cursor{pointer-events:none;position:absolute;border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #13151b;transform:translate(-50%,-50%)}
+aside{padding:18px;overflow:auto;scrollbar-width:thin}fieldset{min-width:0;padding:0;border:none;margin:20px 0 0}legend,label{display:block;font-weight:620;margin:0 0 8px}fieldset label{margin-top:17px}output{float:right;color:#c2b5ff;font-weight:500}
+select,.wide,input{width:100%}input{accent-color:#a28bff;margin:0}.wide{margin-top:10px}.row button{flex:1;padding:8px 3px;font-size:12px}.selected{border-color:#a78dff;background:#372f56;color:#dfd6ff}#size{margin-bottom:12px}
+@media(max-width:880px){#setup{grid-template-columns:30% 1fr}#editor{grid-template-columns:minmax(0,1fr) 225px;gap:10px}main{padding:13px}aside{padding:12px}#editor{height:calc(100vh - 94px)}header{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

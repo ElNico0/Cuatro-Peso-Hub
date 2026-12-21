@@ -2,8 +2,7 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
+
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,7 +18,7 @@ import (
 )
 
 // Set by the release builder. A release is pinned to its own public repository.
-var hubVersion = "1.0.0"
+var hubVersion = "1.0.2"
 var hubRepository = "ElNico0/Cuatro-Peso-Hub"
 var repoPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}$`)
 var tagPattern = regexp.MustCompile(`^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$`)
@@ -61,7 +60,9 @@ type ghRelease struct {
 }
 
 func (r ghRelease) selectAsset(repo string) (ghAsset, error) {
-	name := "Cuatro-Peso-Hub-" + r.Tag + "-Windows-x64.zip"
+	return r.named(repo, "Cuatro-Peso-Hub-"+r.Tag+"-Windows-x64.zip")
+}
+func (r ghRelease) named(repo, name string) (ghAsset, error) {
 	if tagPattern.MatchString(r.Tag) && !r.Draft && !r.Prerelease {
 		for _, a := range r.Assets {
 			if a.Name == name && a.State == "uploaded" && a.Size > 0 && a.Size <= maxArchive && shaPattern.MatchString(a.Digest) && strings.EqualFold(a.URL, "https://github.com/"+repo+"/releases/download/"+r.Tag+"/"+name) {
@@ -69,7 +70,7 @@ func (r ghRelease) selectAsset(repo string) (ghAsset, error) {
 			}
 		}
 	}
-	return ghAsset{}, errors.New("La publicación no tiene un ZIP de Windows x64 con SHA-256 válido.")
+	return ghAsset{}, errors.New("La publicación no incluye un ZIP o índice válido. Revisa GitHub Releases.")
 }
 
 type updateConfig struct {
@@ -80,12 +81,15 @@ type updateView struct {
 	Version, Phase, Tag, Message string
 	Repo                         string
 	Bytes, Size                  int64
+	Count                        int
 }
 type updater struct {
 	sync.Mutex
 	view               updateView
 	root, config, temp string
 	asset              ghAsset
+	plan               changePlan
+	pending            sync.WaitGroup
 	cancel             context.CancelFunc
 	client             *http.Client
 }
@@ -140,7 +144,7 @@ func (u *updater) command(action, id string, auto bool) (updateView, error) {
 		}
 		u.reset()
 		v.Phase = "checking"
-		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		u.cancel = cancel
 		go u.check(ctx, v.Repo)
 	case "update-download":
@@ -150,6 +154,7 @@ func (u *updater) command(action, id string, auto bool) (updateView, error) {
 		v.Phase = "downloading"
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 		u.cancel = cancel
+		u.pending.Add(1)
 		go u.download(ctx, u.asset, v.Repo, v.Tag)
 	case "update-install":
 		if v.Phase != "ready" || id != v.Tag || u.temp == "" {
@@ -174,6 +179,8 @@ func (u *updater) reset() {
 	u.view.Bytes = 0
 	u.view.Size = 0
 	u.asset = ghAsset{}
+	u.plan = changePlan{}
+	u.view.Count = 0
 }
 func (u *updater) get(ctx context.Context, url string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
@@ -222,14 +229,24 @@ func (u *updater) check(ctx context.Context, repo string) {
 			err = errors.New("Se esperaba una versión estable con etiqueta v1.0.1 o similar.")
 		}
 	}
+	var zipAsset ghAsset
+	var plan changePlan
+	if err == nil && newer(r.Tag, hubVersion) {
+		zipAsset, err = r.selectAsset(repo)
+		if err == nil {
+			plan, err = u.compare(ctx, r, zipAsset, repo)
+		}
+	}
 	u.Lock()
 	defer u.Unlock()
 	if err == nil {
 		u.view.Tag = r.Tag
 		u.view.Phase = "current"
 		if newer(r.Tag, hubVersion) {
-			u.asset, err = r.selectAsset(repo)
-			u.view.Size = u.asset.Size
+			u.asset = zipAsset
+			u.plan = plan
+			u.view.Size = plan.total()
+			u.view.Count = len(plan.Files) + len(plan.Delete)
 			u.view.Phase = "available"
 		}
 	}
@@ -245,12 +262,13 @@ func (c counter) Write(b []byte) (int, error) {
 	return len(b), nil
 }
 func (u *updater) download(ctx context.Context, a ghAsset, repo, tag string) {
+	defer u.pending.Done()
 	dir, err := os.MkdirTemp(u.root, ".hub-")
 	if err != nil {
 		err = errors.New("Extrae el Hub en una carpeta donde puedas escribir.")
 	}
 	if err == nil {
-		err = u.fetchPackage(ctx, a, dir, repo, tag)
+		err = u.fetchChanges(ctx, a, dir, repo, tag)
 	}
 	u.Lock()
 	defer u.Unlock()
@@ -261,29 +279,4 @@ func (u *updater) download(ctx context.Context, a ghAsset, repo, tag string) {
 		os.RemoveAll(dir)
 	}
 	u.finish(ctx, err)
-}
-func (u *updater) fetchPackage(ctx context.Context, a ghAsset, dir, repo, tag string) error {
-	resp, err := u.get(ctx, a.URL)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	archive := filepath.Join(dir, "release.zip")
-	f, err := os.OpenFile(archive, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if err != nil {
-		return err
-	}
-	sum := sha256.New()
-	n, err := io.Copy(io.MultiWriter(f, sum, counter{u}), io.LimitReader(resp.Body, a.Size+1))
-	closeErr := f.Close()
-	if err != nil || closeErr != nil || n != a.Size || "sha256:"+hex.EncodeToString(sum.Sum(nil)) != a.Digest {
-		return errors.New("La descarga está incompleta o no coincide con el SHA-256 de GitHub. Se descartó el archivo.")
-	}
-	u.Lock()
-	u.view.Phase = "extracting"
-	u.Unlock()
-	if err = unpack(ctx, archive, dir, repo, tag); err != nil {
-		return fmt.Errorf("No se pudo preparar el paquete. %w", err)
-	}
-	return os.Remove(archive)
 }

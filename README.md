@@ -1,6 +1,6 @@
 # Cuatro Peso Hub
 
-Biblioteca de escritorio para Windows 10 y 11 de 64 bits. Incluye Melodia, Pixora, Diálogos de Terraria y Subtoma en una sola ventana. Puedes mover pestañas, guardar favoritos y añadir accesos locales.
+Biblioteca de escritorio para Windows 10 y 11 de 64 bits. Incluye Melodia, Pixora, Diálogos de Terraria, Subtoma y Remova en una sola ventana. Puedes mover pestañas, guardar favoritos y añadir accesos locales.
 
 ## Usar el Hub
 
@@ -12,23 +12,17 @@ En **Ajustes → Actualizaciones**, pulsa **Buscar actualizaciones** o activa **
 
 La actualización comprueba el repositorio, el tamaño, el SHA-256 publicado por GitHub y el manifiesto del paquete. El programa no lleva firma digital de Windows. Quien controla las publicaciones de este repositorio controla las actualizaciones. Protege la rama principal, el acceso a la cuenta y los permisos de publicación.
 
-Cada instalación conserva los archivos anteriores en una carpeta `Respaldo-v…` dentro del Hub. Si necesitas recuperar esa versión, cierra el Hub y abre el ejecutable de la copia. Los proyectos extra de `apps` permanecen en su ubicación original. El perfil y el guion de Subtoma se guardan en `%APPDATA%\Cuatro Peso Hub`. Cada respaldo ocupa espacio y se puede retirar después de comprobar la nueva versión.
+A partir de la v1.0.2 el actualizador descarga un índice pequeño, compara cada archivo con la última versión y solicita solo los segmentos comprimidos que hacen falta. Funciona aunque te saltes versiones. El ZIP completo sigue disponible para las instalaciones nuevas. Si una red bloquea las descargas parciales, el Hub se detiene y te avisa antes de consumir el paquete completo.
 
-## Primera publicación
+Las actualizaciones no conservan respaldos. Los archivos que cambian se mueven temporalmente durante la instalación y se retiran al terminar. Los proyectos adicionales de `apps`, los modelos y el perfil se guardan por separado. Las versiones anteriores a 1.0.2 siguen usando su antiguo actualizador hasta la primera migración.
 
-El repositorio previsto es [ElNico0/Cuatro-Peso-Hub](https://github.com/ElNico0/Cuatro-Peso-Hub). Para que el Hub consulte las versiones sin credenciales, el repositorio debe ser público. GitHub Actions debe estar habilitado y permitir que el flujo de publicación escriba contenido. Si tienes un repositorio remoto vacío, ejecuta estos comandos desde la raíz del código, donde están este archivo y la carpeta `.github`.
+## Remova
 
-```powershell
-git init
-git add .
-git status --short
-git commit -m "Cuatro Peso Hub v1.0"
-git branch -M main
-git remote add origin https://github.com/ElNico0/Cuatro-Peso-Hub.git
-git push -u origin main
-```
+Abre **Remova** y elige **Ahora no**, **Lite** o **Completo**. La primera instalación requiere conexión. Lite descarga 15,8 MB y Completo 187,2 MB, incluido el motor compartido de 11,2 MB. El motor se descarga una sola vez. Cada archivo se valida con SHA-256 y se guarda en `%APPDATA%\Cuatro Peso Hub\Remova`.
 
-Si el remoto tiene archivos, clónalo primero y copia el contenido completo del proyecto en ese clon, incluida la carpeta `.github`. Revisa los cambios y usa los comandos de la sección siguiente. Mantén el clon separado de tu instalación.
+Arrastra una foto, pégala o pulsa **Abrir imagen**. El recorte se calcula en el equipo y se puede retocar antes de guardar PNG o WebP. El fondo de vista previa no se exporta. La máscara se estima a 320 × 320 y se aplica a las dimensiones originales. La herramienta admite hasta 24 megapíxeles y 12 000 píxeles por lado. El pelo fino, los objetos translúcidos y las escenas con muchos sujetos pueden necesitar corrección.
+
+En **Gestionar IA** puedes instalar el otro modelo y desinstalar cualquiera de los dos. Quitar el último también retira el motor de IA. Las imágenes exportadas quedan intactas.
 
 ## Publicar una actualización
 
@@ -38,11 +32,11 @@ git commit -m "Describe aquí el cambio"
 git push origin main
 ```
 
-Un push a `main` activa [Publicar Cuatro Peso Hub](https://github.com/ElNico0/Cuatro-Peso-Hub/actions/workflows/publicar.yml). El flujo prueba el código en Windows y Linux, descarga y comprueba las dependencias, compila, empaqueta, comprueba la extracción y publica en Releases. Usa el token temporal de GitHub Actions. No requiere tokens en el Hub.
+Un push a `main` activa [Publicar Cuatro Peso Hub](https://github.com/ElNico0/Cuatro-Peso-Hub/actions/workflows/publicar.yml). Copia el contenido del proyecto, incluida la carpeta `.github`, en tu clon local. Mantén tu instalación de Windows fuera del repositorio. El flujo prueba el código en Windows y Linux, descarga y comprueba las dependencias, compila, empaqueta, comprueba la extracción y publica en Releases. Usa el token temporal de GitHub Actions. No requiere tokens en el Hub.
 
 La versión de partida es **v1.0** (1.0.0). El flujo asigna `v1.0.N`, donde N es el número de ejecución de ese flujo. La primera ejecución genera v1.0.1. La numeración puede saltar si falla una ejecución. Varios commits en un mismo push generan una sola versión. Si ya existe una etiqueta, el flujo evita sobrescribirla. Para iniciar otra ejecución desde GitHub usa **Actions → Publicar Cuatro Peso Hub → Run workflow** sobre main.
 
-Si no aparece una nueva versión, revisa la ejecución en Actions y confirma que Releases contiene el ZIP para Windows. Los ZIP automáticos del código fuente no son paquetes instalables. Las publicaciones privadas y las versiones preliminares no están habilitadas para el actualizador.
+Si no aparece una nueva versión, revisa la ejecución en Actions y confirma que Releases contiene el ZIP para Windows y `Hub-indice.json`. El índice se genera junto al ZIP. No modifiques el ZIP después de publicarlo. Los ZIP automáticos del código fuente no son paquetes instalables. Las publicaciones privadas y las versiones preliminares no están habilitadas para el actualizador.
 
 ## Compilar en un equipo de desarrollo
 

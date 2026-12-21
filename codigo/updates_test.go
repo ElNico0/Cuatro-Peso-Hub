@@ -1,8 +1,8 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
+	"compress/flate"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -35,25 +35,6 @@ func TestReleaseVersion(t *testing.T) {
 		}
 	}
 }
-func sampleZip(t *testing.T, repo, tag string) []byte {
-	var b bytes.Buffer
-	w := zip.NewWriter(&b)
-	for _, name := range []string{appExe, "motor/" + appExe, "motor/resources/app/main.js", "motor/resources/app/package.json", "motor/Cuatro Peso Hub_wer.dll", "codigo/ui/logo.ico", "LEEME.txt", "apps/melodia/app.json", "apps/pixora/app.json", "apps/subtoma/app.json", "apps/dialogos/app.json", "apps/melodia/bin/ffmpeg.exe", "apps/melodia/bin/yt-dlp.exe", "apps/melodia/bin/deno.exe", "apps/melodia/bin/ffprobe.exe", "release.json"} {
-		f, e := w.Create(folderName + "/" + name)
-		if e != nil {
-			t.Fatal(e)
-		}
-		if name == "release.json" {
-			fmt.Fprintf(f, `{"version":%q,"repository":%q}`, tag[1:], repo)
-		} else {
-			fmt.Fprint(f, "nuevo")
-		}
-	}
-	if e := w.Close(); e != nil {
-		t.Fatal(e)
-	}
-	return b.Bytes()
-}
 
 type transport func(*http.Request) (*http.Response, error)
 
@@ -72,99 +53,6 @@ func waitView(t *testing.T, u *updater, want string) {
 	}
 	t.Fatal("Fase pendiente", want)
 }
-func TestReleaseFlow(t *testing.T) {
-	for _, corrupt := range []bool{true, false} {
-		h := fixture(t)
-		u := h.updates
-		v, err := u.command("update-config", "", true)
-		if err != nil || !newUpdater(h.dir, h.profile).view.Auto {
-			t.Fatal("preferencia", err)
-		}
-		tag := "v1.0.1"
-		repo := v.Repo
-		name := "Cuatro-Peso-Hub-" + tag + "-Windows-x64.zip"
-		data := sampleZip(t, repo, tag)
-		a := ghAsset{Name: name, URL: "https://github.com/" + repo + "/releases/download/" + tag + "/" + name, Size: int64(len(data)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data)), State: "uploaded"}
-		r := ghRelease{Tag: tag, Assets: []ghAsset{a}}
-		if _, e := r.selectAsset("otro/proyecto"); e == nil {
-			t.Fatal("Origen ajeno")
-		}
-		if corrupt {
-			data[0] ^= 1
-		}
-		u.client.Transport = transport(func(req *http.Request) (*http.Response, error) {
-			var body []byte
-			switch req.URL.String() {
-			case "https://api.github.com/repos/" + repo + "/releases/latest":
-				body, _ = json.Marshal(r)
-			case a.URL:
-				body = data
-			default:
-				return nil, errors.New("URL incorrecta")
-			}
-			return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(body))}, nil
-		})
-		u.command("update-check", "", false)
-		waitView(t, u, "available")
-		if _, e := u.command("update-install", tag, false); e == nil {
-			t.Fatal("instalación prematura")
-		}
-		u.command("update-download", tag, false)
-		if corrupt {
-			waitView(t, u, "error")
-			if u.temp != "" {
-				t.Fatal("archivo corrupto retenido")
-			}
-			continue
-		}
-		waitView(t, u, "ready")
-		if _, e := u.command("update-install", tag, false); e != nil {
-			t.Fatal(e)
-		}
-		if err := u.shutdown(false); err != nil {
-			t.Fatal(err)
-		}
-	}
-}
-func TestSwapAndRecovery(t *testing.T) {
-	for _, blocked := range []bool{true, false} {
-		root, stage, backup := t.TempDir(), t.TempDir(), t.TempDir()
-		for _, d := range []string{root, stage} {
-			os.Mkdir(filepath.Join(d, "apps"), 0700)
-			for _, name := range managed {
-				if e := os.WriteFile(filepath.Join(d, name), []byte(d), 0600); e != nil {
-					t.Fatal(e)
-				}
-			}
-		}
-		custom := filepath.Join(root, "apps", "proyecto")
-		os.Mkdir(custom, 0700)
-		err := swap(root, stage, backup, func(src, dst string) error {
-			if blocked && src == filepath.Join(stage, "apps/pixora") {
-				return errors.New("bloqueado")
-			}
-			return os.Rename(src, dst)
-		})
-		if (err != nil) != blocked {
-			t.Fatal(err)
-		}
-		if _, e := os.Stat(custom); e != nil {
-			t.Fatal(e)
-		}
-		for _, name := range managed {
-			b, e := os.ReadFile(filepath.Join(root, name))
-			want := stage
-			if blocked {
-				want = root
-			} else if old, e := os.ReadFile(filepath.Join(backup, name)); e != nil || string(old) != root {
-				t.Fatal("Respaldo incorrecto", name)
-			}
-			if e != nil || string(b) != want {
-				t.Fatal("Error en intercambio", name)
-			}
-		}
-	}
-}
 func TestRealRelease(t *testing.T) {
 	path := os.Getenv("HUB_TEST_ZIP")
 	if path == "" {
@@ -182,5 +70,135 @@ func TestRealRelease(t *testing.T) {
 	b, e := os.ReadFile(filepath.Join(dir, folderName, "motor/resources/app/package.json"))
 	if e != nil || !strings.Contains(string(b), tag[1:]) {
 		t.Fatal("Versión del motor incorrecta")
+	}
+}
+
+func TestDelta(t *testing.T) {
+	for _, mode := range []string{"normal", "incompleto", "bloqueo", "sin-rango"} {
+		t.Run(mode, func(t *testing.T) {
+			h := fixture(t)
+			u := h.updates
+			v, err := u.command("update-config", "", true)
+			if err != nil || !newUpdater(h.dir, h.profile).view.Auto {
+				t.Fatal("preferencia", err)
+			}
+			tag := "v1.0.3"
+			repo := v.Repo
+			name := "Cuatro-Peso-Hub-" + tag + "-Windows-x64.zip"
+			doc := releaseIndex{Repository: repo, Version: tag[1:]}
+			var archive bytes.Buffer
+			for _, path := range []string{appExe, "motor/" + appExe, "motor/resources/app/main.js", "codigo/remova/app.json", "release.json"} {
+				body := []byte("nuevo")
+				if path == "release.json" {
+					body = []byte(fmt.Sprintf(`{"version":%q,"repository":%q}`, doc.Version, repo))
+				}
+				if strings.HasPrefix(path, "motor/") {
+					writeTest(t, h.dir, path, body)
+				}
+				off := archive.Len()
+				w, _ := flate.NewWriter(&archive, 6)
+				w.Write(body)
+				w.Close()
+				doc.Files = append(doc.Files, part{path, fmt.Sprintf("%x", sha256.Sum256(body)), int64(off), int64(archive.Len() - off), int64(len(body))})
+			}
+			writeTest(t, h.dir, appExe, []byte("viejo"))
+			writeTest(t, h.dir, "apps/propia/nota", []byte("mis archivos"))
+			writeTest(t, h.dir, "codigo/obsoleto", []byte("viejo"))
+			writeTest(t, h.dir, "release.json", []byte(fmt.Sprintf(`{"version":"1.0.2","repository":%q,"inventory":{"codigo/obsoleto":"%x"}}`, repo, sha256.Sum256([]byte("viejo")))))
+			doc.Archive = fmt.Sprintf("%x", sha256.Sum256(archive.Bytes()))
+			index, _ := json.Marshal(doc)
+			asset := func(name string, data []byte) ghAsset {
+				return ghAsset{Name: name, URL: "https://github.com/" + repo + "/releases/download/" + tag + "/" + name, Size: int64(len(data)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data)), State: "uploaded"}
+			}
+			a, i := asset(name, archive.Bytes()), asset("Hub-indice.json", index)
+			r := ghRelease{Tag: tag, Assets: []ghAsset{a, i}}
+			if _, e := r.selectAsset("otro/proyecto"); e == nil {
+				t.Fatal("Origen ajeno")
+			}
+			requests := 0
+			u.client.Transport = transport(func(req *http.Request) (*http.Response, error) {
+				var body []byte
+				resp := &http.Response{StatusCode: 200, Header: http.Header{}}
+				switch req.URL.String() {
+				case "https://api.github.com/repos/" + repo + "/releases/latest":
+					body, _ = json.Marshal(r)
+				case i.URL:
+					body = index
+				case a.URL:
+					requests++
+					var start, end int
+					if _, e := fmt.Sscanf(req.Header.Get("Range"), "bytes=%d-%d", &start, &end); e != nil {
+						return nil, e
+					}
+					body = archive.Bytes()[start : end+1]
+					resp.Header.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, a.Size))
+					if mode != "sin-rango" {
+						resp.StatusCode = 206
+					}
+					if mode == "incompleto" {
+						body = body[:len(body)-2]
+					}
+				default:
+					return nil, errors.New("URL incorrecta")
+				}
+				resp.Body = io.NopCloser(bytes.NewReader(body))
+				return resp, nil
+			})
+			u.command("update-check", "", false)
+			waitView(t, u, "available")
+			if _, e := u.command("update-install", tag, false); e == nil {
+				t.Fatal("instalación prematura")
+			}
+			u.command("update-download", tag, false)
+			if mode == "incompleto" || mode == "sin-rango" {
+				waitView(t, u, "error")
+				if u.temp != "" {
+					t.Fatal("descarga retenida")
+				}
+				return
+			}
+			waitView(t, u, "ready")
+			if requests != 3 {
+				t.Fatalf("Descargó %d partes", requests)
+			}
+			if _, e := u.command("update-install", tag, false); e != nil {
+				t.Fatal(e)
+			}
+			err = applyPlan(h.dir, filepath.Base(u.temp), func(from, to string) error {
+				if mode == "bloqueo" && to == filepath.FromSlash("codigo/remova/app.json") {
+					return errors.New("archivo bloqueado")
+				}
+				return os.Rename(filepath.Join(h.dir, from), filepath.Join(h.dir, to))
+			})
+			if (err != nil) != (mode == "bloqueo") {
+				t.Fatal(err)
+			}
+			b, _ := os.ReadFile(filepath.Join(h.dir, appExe))
+			want := "nuevo"
+			if mode == "bloqueo" {
+				want = "viejo"
+			}
+			if string(b) != want {
+				t.Fatal("resultado incorrecto", string(b))
+			}
+			if _, e := os.Stat(filepath.Join(h.dir, "codigo/obsoleto")); os.IsNotExist(e) != (mode == "normal") {
+				t.Fatal("retiro", e)
+			}
+			if _, e := os.Stat(filepath.Join(h.dir, "apps/propia/nota")); e != nil {
+				t.Fatal(e)
+			}
+			if files, e := os.ReadDir(u.temp); e != nil || len(files) > 0 {
+				t.Fatal("temporales", files, e)
+			}
+		})
+	}
+}
+func writeTest(t *testing.T, dir, p string, b []byte) {
+	path := filepath.Join(dir, p)
+	if e := os.MkdirAll(filepath.Dir(path), 0700); e != nil {
+		t.Fatal(e)
+	}
+	if e := os.WriteFile(path, b, 0600); e != nil {
+		t.Fatal(e)
 	}
 }

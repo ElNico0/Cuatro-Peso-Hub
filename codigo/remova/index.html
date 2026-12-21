@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remova</title><link rel="stylesheet" href="app.css"><script defer src="app.js"></script>
+<body>
+<header><button id="back">← Volver</button><b>Remova</b><span class="pill">IA LOCAL</span><div class="grow"></div><button id="manage">Gestionar IA</button><button class="accent" id="open" disabled>＋ Abrir imagen</button><input type="file" id="file" accept="image/png,image/webp,image/jpeg,image/avif,image/bmp" hidden></header>
+<main>
+<section id="setup" hidden>
+ <div class="photo"><div>CUATRO PESO &nbsp; / &nbsp; REMOVA</div></div>
+ <div class="sheet"><small>MODELOS OPCIONALES</small>
+ <h1 id="heading">Instala la IA de Remova</h1>
+ <p id="explain">Elige un modelo para quitar fondos. Después de instalarlo funciona sin internet. Tus fotos se procesan en este equipo.</p>
+ <div id="models"></div>
+ <div class="install" id="installing" hidden><span id="amount"></span><progress id="progress" max="100"></progress><button id="cancel">Cancelar descarga</button></div>
+ <p id="space"></p>
+ <p id="failure" role="alert"></p><button id="later">Ahora no</button>
+ </div>
+</section>
+<section id="editor" hidden>
+ <div class="studio">
+ <div class="toolbar"><span id="title">Vista previa</span><div class="grow"></div><button id="compare" disabled>Ver original</button></div>
+ <div id="stage"><div id="empty"><h2>Arrastra una imagen aquí</h2><p>También puedes pegarla con Ctrl + V</p><button id="pick" class="accent">Elegir archivo</button> <button id="example">Probar ejemplo</button></div><canvas id="result" hidden></canvas><div id="cursor" hidden></div></div>
+ <div class="foot"><span role="status" id="status">Listo para trabajar sin conexión</span><span id="dims"></span></div>
+ </div>
+ <aside>
+ <label for="model">Modelo activo</label><select id="model"></select>
+ <button class="accent wide" id="process" disabled>Quitar fondo</button>
+ <fieldset disabled id="controls">
+ <legend>Retocar máscara</legend>
+ <div class="row"><button id="erase" class="selected">Borrar</button><button id="restore">Recuperar</button></div>
+ <label for="size">Pincel <output id="brush">28 px</output></label><input type="range" id="size" min="3" max="160" value="28">
+ <div class="row"><button id="undo">Deshacer</button><button id="reset">Restablecer</button></div>
+ <label for="soft">Suavizar borde <output id="softValue">0 px</output></label><input type="range" id="soft" min="0" max="12" value="0">
+ <label for="bg">Fondo de vista previa</label><select id="bg"><option value="">Cuadrícula</option><option value="#fff">Blanco</option><option value="#14141c">Oscuro</option><option value="#9482ed">Lavanda</option></select>
+ <label for="format">Exportar con transparencia</label><select id="format"><option value="png">PNG</option><option value="webp">WebP</option></select><button id="save" class="wide accent">Guardar PNG</button>
+ </fieldset>
+ </aside>
+</section>
+</main>
+<dialog id="confirm"><h2>¿Desinstalar el modelo?</h2><p id="confirmText"></p><div class="row"><button id="keep">Cancelar</button><button id="remove">Desinstalar</button></div></dialog>
+</body></html>

@@ -106,10 +106,13 @@ func unpack(ctx context.Context, archive, dir, repo, tag string) error {
 // waits for Windows to unlock it before exchanging the managed directories.
 func (u *updater) shutdown(ok bool) error {
 	u.Lock()
-	defer u.Unlock()
 	if u.cancel != nil {
 		u.cancel()
 	}
+	u.Unlock()
+	u.pending.Wait()
+	u.Lock()
+	defer u.Unlock()
 	if u.temp == "" {
 		return nil
 	}
@@ -152,18 +155,14 @@ func applyPending() error {
 	if filepath.Base(self) != "Actualizar Hub.exe" || !strings.HasPrefix(filepath.Base(stage), ".hub-") {
 		return errors.New("Abre Cuatro Peso Hub desde su carpeta principal.")
 	}
-	backup, err := os.MkdirTemp(root, "Respaldo-v"+hubVersion+"-")
-	if err != nil {
-		return err
-	}
-	if err = swap(root, filepath.Join(stage, folderName), backup, os.Rename); err != nil {
-		return fmt.Errorf("No se completó la actualización. Cierra las demás instancias del Hub. Revisa %s. %w", backup, err)
+	if err = applyPlan(root, filepath.Base(stage), nil); err != nil {
+		return fmt.Errorf("No se completó la actualización. Cierra otras instancias y vuelve a intentarlo. %w", err)
 	}
 	cmd := exec.Command(filepath.Join(root, appExe))
 	cmd.Dir = root
 	cmd.Env = append(os.Environ(), "CUATRO_PESO_CLEAN="+filepath.Base(stage))
 	if err = cmd.Start(); err != nil {
-		return fmt.Errorf("Abre el Hub manualmente. La copia anterior está en %s. %w", backup, err)
+		return fmt.Errorf("Actualización aplicada. Abre el Hub manualmente. %w", err)
 	}
 	return nil
 }
@@ -183,49 +182,103 @@ func cleanHelper(root string) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	os.Remove(filepath.Join(dir, folderName, "apps"))
-	os.Remove(filepath.Join(dir, folderName))
+
 	os.Remove(dir)
 }
-func swap(root, stage, backup string, rename func(string, string) error) (err error) {
-	for _, dir := range []string{root, stage} {
-		info, e := os.Lstat(filepath.Join(dir, "apps"))
-		if e != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-			return errors.New("Carpeta apps no válida.")
-		}
+
+// Move only the selected files. The temporary originals are kept just until
+// the last rename succeeds, so a locked file cannot leave a partial update.
+func applyPlan(dir, stage string, move func(string, string) error) (err error) {
+	if !strings.HasPrefix(stage, ".hub-") || filepath.Base(stage) != stage {
+		return badIndex
 	}
-	if err = os.Mkdir(filepath.Join(backup, "apps"), 0700); err != nil {
+	root, e := os.OpenRoot(dir)
+	if e != nil {
+		return e
+	}
+	defer root.Close()
+	if move == nil {
+		move = root.Rename
+	}
+	planPath := filepath.Join(stage, "plan.json")
+	data, e := root.ReadFile(planPath)
+	var plan changePlan
+	if e != nil || json.Unmarshal(data, &plan) != nil || len(plan.Files) == 0 {
+		return badIndex
+	}
+	pending := filepath.Join(stage, folderName)
+	old := filepath.Join(stage, "temporal")
+	if err = root.Mkdir(old, 0700); err != nil {
 		return err
 	}
-	type move struct{ src, dest string }
-	var log []move
+	type operation struct{ from, to string }
+	var done []operation
 	defer func() {
-		if err == nil {
-			return
+		if err != nil {
+			for i := len(done) - 1; i >= 0; i-- {
+				op := done[i]
+				if e := move(op.to, op.from); e != nil {
+					err = errors.Join(err, fmt.Errorf("No se pudo revertir %s. Conserva la carpeta %s. %w", op.from, stage, e))
+					return
+				}
+			}
 		}
-		for i := len(log) - 1; i >= 0; i-- {
-			if e := rename(log[i].dest, log[i].src); e != nil {
-				err = errors.Join(err, fmt.Errorf("Recuperación manual necesaria. %w", e))
+		for _, path := range []string{old, pending, planPath} {
+			if e := root.RemoveAll(path); e != nil {
+				err = errors.Join(err, e)
 			}
 		}
 	}()
-	for _, pair := range [][2]string{{root, backup}, {stage, root}} {
-		for _, name := range managed {
-			m := move{filepath.Join(pair[0], name), filepath.Join(pair[1], name)}
-			if _, e := os.Lstat(m.dest); !os.IsNotExist(e) {
-				return errors.New("El destino ya existe.")
+	place := func(from, to string) error {
+		if e := root.MkdirAll(filepath.Dir(to), 0700); e != nil {
+			return e
+		}
+		for i := 0; ; i++ {
+			e := move(from, to)
+			if e == nil {
+				done = append(done, operation{from, to})
+				return nil
 			}
-			for i := 0; ; i++ {
-				err = rename(m.src, m.dest)
-				if err == nil {
-					break
-				}
-				if i >= 50 || name != appExe || pair[0] != root || os.IsNotExist(err) {
-					return err
-				}
-				time.Sleep(150 * time.Millisecond)
+			if from != appExe || i >= 60 || os.IsNotExist(e) {
+				return e
 			}
-			log = append(log, m)
+			time.Sleep(150 * time.Millisecond)
+		}
+	}
+	seen := map[string]bool{}
+	for i, p := range append(plan.Files, plan.Delete...) {
+		if !allowedPath(p.Path) || seen[strings.ToLower(p.Path)] {
+			return badIndex
+		}
+		seen[strings.ToLower(p.Path)] = true
+		dest := filepath.FromSlash(p.Path)
+		src := filepath.Join(pending, dest)
+		deleting := i >= len(plan.Files)
+		if deleting {
+			if !sameFile(root, p) {
+				continue
+			}
+		} else {
+			check := p
+			check.Path = src
+			if !sameFile(root, check) {
+				return badIndex
+			}
+		}
+		if info, e := root.Lstat(dest); e == nil {
+			if !info.Mode().IsRegular() {
+				return badIndex
+			}
+			if e = place(dest, filepath.Join(old, dest)); e != nil {
+				return e
+			}
+		} else if !os.IsNotExist(e) {
+			return e
+		}
+		if !deleting {
+			if e := place(src, dest); e != nil {
+				return e
+			}
 		}
 	}
 	return nil
