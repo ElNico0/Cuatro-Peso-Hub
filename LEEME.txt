@@ -25,8 +25,15 @@ Usa la rueda o + y - para ampliar hasta el 1600 %. Con Espacio y arrastrar
 puedes mover la vista sin pintar. Pulsa 0 para ajustar la imagen.
 
 CUATRO PESO VOCALIA
-En Gestionar IA elige Profesional, Multipista o el modo clásico.
-Profesional es opcional y descarga 1,43 GB. Puede usar CPU o DirectML en Windows.
+En Gestionar IA instala Ultra para seis pistas o Profesional para 53 categorías.
+Ambos comparten un motor de CPU y DirectML. Los modelos ligeros siguen disponibles.
+Para una Radeon RX 7600 usa Ultra y Probar motor. Si DirectML falla, elige CPU.
+ROCm 7.2.1 para PyTorch en Windows no incluye la RX 7600 en su lista oficial.
+En Motores y dependencias puedes añadir CUDA o ROCm en equipos compatibles.
+Cada paquete se instala por separado y requiere varios GB de espacio libre.
+Si faltan bibliotecas de Visual C++ puedes usar el asistente de Microsoft.
+La opción Automático reintenta el cálculo en CPU si la GPU falla.
+Profesional descarga hasta 1,43 GB.
 Se recomiendan 9 GiB libres. Si tienes poca memoria usa Multipista.
 Abre el audio y elige entre 53 categorías o pulsa Detectar instrumentos.
 Las sugerencias son aproximadas. Evita mezclar un grupo y sus componentes.

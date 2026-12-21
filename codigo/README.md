@@ -81,8 +81,10 @@ Vuelve a compilar al modificar el código del Hub o la plantilla incorporada. Lo
 
 ## Vocalia
 
-Profesional utiliza pro.js y el proceso auxiliar integrado de pro.go y pro_ort.go. El motor nativo usa la API C v23 de ONNX Runtime. Recibe 131072 muestras estéreo por bloque a 44100 Hz. Devuelve las energías de las 53 categorías y solo las formas de onda solicitadas. La interfaz funde un 12,5 % o un 50 % de cada bloque. Para la prueba de desarrollo en Linux x64 se usa el motor de CPU de Linux. La compilación Windows incluye detección DXGI y ejecución DirectML opcional.
+Ultra y Profesional utilizan pro.js y el proceso auxiliar integrado de pro.go y pro_ort.go. El motor nativo usa la API C v23 de ONNX Runtime. Recibe 131072 muestras estéreo por bloque a 44100 Hz. Devuelve las energías de 6 o 53 categorías y solo las formas de onda solicitadas. La interfaz funde un 12,5 % o un 50 % de cada bloque. Para la prueba de desarrollo en Linux x64 se usa el motor de CPU de Linux. La compilación Windows incluye detección DXGI y ejecución DirectML opcional.
 
+
+Los entornos CUDA y ROCm se instalan en el perfil y se activan después de una prueba de GPU. `motors.go` extrae los paquetes verificados de `motor_packages.go` en una carpeta temporal. `accelerator.py` usa los pesos ONNX de los dos modelos y el mismo protocolo binario que la API C. Las matrices de cada exportación siguen un orden específico. Al cambiar el modelo comprueba el número de bandas, el orden de matrices y la salida de audio frente a la API C. Al cambiar las bibliotecas cambia también el sufijo versionado de motorDir. Para las pruebas finales usa una máquina Windows por proveedor con sus controladores, prueba la instalación, Probar motor, separación, cancelación, prueba sin conexión y desinstalación.
 
 La interfaz está en `vocalia/`. `demucs.js` recibe bloques estéreo de 343 980 muestras a 44,1 kHz y funde 44 100 muestras entre predicciones sucesivas de HT-Demucs 6s. El ajuste de reconstrucción se suma a Otros para que las pistas a volumen unitario recuperen la entrada. En `worker.js`, KUIELab A separa voces en el modo clásico. El complemento UVR Karaoke 2 procesa la pista vocal de cualquiera de los dos modos y estima los coros. La diferencia da la voz principal.
 

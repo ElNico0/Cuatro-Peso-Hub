@@ -136,15 +136,12 @@ func run() error {
 }
 func main() {
 	runtime.LockOSThread()
-	if len(os.Args) == 2 {
-		switch os.Args[1] {
-		case "--vocalia-cpu", "--vocalia-dml", "--vocalia-cuda", "--vocalia-rocm":
-			if e := professionalChild(os.Args[1][len("--vocalia-"):]); e != nil {
-				fmt.Fprintln(os.Stderr, e)
-				os.Exit(1)
-			}
-			return
+	if len(os.Args) == 3 && (os.Args[1] == "--vocalia-cpu" || os.Args[1] == "--vocalia-dml") {
+		if e := professionalChild(os.Args[1] == "--vocalia-dml", os.Args[2]); e != nil {
+			fmt.Fprintln(os.Stderr, e)
+			os.Exit(1)
 		}
+		return
 	}
 	if len(os.Args) == 2 && os.Args[1] == "--aplicar-hub" {
 		if e := applyPending(); e != nil {

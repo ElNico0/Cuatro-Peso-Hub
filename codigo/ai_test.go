@@ -22,12 +22,11 @@ func TestVocaliaInstall(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := newAI(filepath.Join(root, "Vocalia"), "vocalia")
-	if a.status.Installed["vocals"] || len(a.parts) != len(vocalParts)+len(extraNativeParts()) || a.parts["vocals"].Size == 0 {
+	if a.status.Installed["vocals"] || len(a.parts) != 7 || a.parts["vocals"].Size == 0 {
 		t.Fatal("unexpected initial state")
 	}
-	origParts := a.parts
 	a.parts = map[string]component{}
-	for id, c := range origParts {
+	for id, c := range vocalParts {
 		c.Hash = fmt.Sprintf("%x", sha256.Sum256([]byte(id)))
 		c.Size = int64(len(id))
 		a.parts[id] = c
@@ -71,15 +70,12 @@ func TestVocaliaInstall(t *testing.T) {
 	if !a.status.Installed["pro"] || !a.status.Installed["native"] {
 		t.Fatal(a.status)
 	}
-	run("install", "native-cuda")
-	if !a.status.Installed["native-cuda"] || !a.status.Installed["native"] {
-		t.Fatal(a.status)
-	}
-	run("remove", "native-cuda")
-	if a.status.Installed["native-cuda"] || !a.status.Installed["pro"] || !a.status.Installed["native"] {
-		t.Fatal(a.status)
-	}
+	run("install", "ultra")
 	run("remove", "pro")
+	if !a.status.Installed["ultra"] || !a.status.Installed["native"] || a.status.Installed["pro"] {
+		t.Fatal("removed a shared native engine")
+	}
+	run("remove", "ultra")
 	if a.status.Installed["native"] || !a.status.Installed["wasm"] {
 		t.Fatal(a.status)
 	}

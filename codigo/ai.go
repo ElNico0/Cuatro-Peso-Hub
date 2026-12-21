@@ -28,7 +28,7 @@ var components = map[string]component{
 }
 
 var vocalParts = map[string]component{
-	"pro": mega, "native": nativeBundle,
+	"ultra": ultra, "pro": mega, "native": nativeBundle,
 	"multi":  {"htdemucs_6s_fp16weights.onnx", "https://huggingface.co/StemSplitio/htdemucs-6s-onnx/resolve/main/htdemucs_6s_fp16weights.onnx", "7ce55792e2231c93fbf92de95f5fd5b3a5e6c89f7db690dfd693e8f1dce56869", 136428532},
 	"kara":   {"UVR_MDXNET_KARA_2.onnx", "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR_MDXNET_KARA_2.onnx", "bf32e15105a09c0f7dddd2b67346146334d6f3ecb399ed7638eba2ab07cbf5f4", 52786726},
 	"wasm":   components["wasm"],
@@ -36,9 +36,9 @@ var vocalParts = map[string]component{
 }
 
 type aiStatus struct {
-	Installed    map[string]bool
-	Busy, Error  string
-	Bytes, Total int64
+	Installed          map[string]bool
+	Busy, Error, Stage string
+	Bytes, Total       int64
 }
 type aiManager struct {
 	sync.Mutex
@@ -54,19 +54,17 @@ type aiManager struct {
 func newAI(dir, tool string) *aiManager {
 	a := &aiManager{dir: dir, tool: tool, parts: components, client: &http.Client{Timeout: 90 * time.Minute}}
 	if tool == "vocalia" {
-		parts := make(map[string]component, len(vocalParts)+2)
-		for k, v := range vocalParts {
-			parts[k] = v
-		}
-		for k, v := range extraNativeParts() {
-			parts[k] = v
-		}
-		a.parts = parts
+		a.parts = vocalParts
 	}
 	a.status.Installed = map[string]bool{}
 	for k, c := range a.parts {
 		f, e := os.Stat(filepath.Join(dir, c.Name))
 		a.status.Installed[k] = e == nil && f.Size() == c.Size
+	}
+	if tool == "vocalia" {
+		for _, id := range []string{"cuda", "rocm"} {
+			a.status.Installed[id] = motorReady(dir, id)
+		}
 	}
 	return a
 }
@@ -94,7 +92,7 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 		return
 	}
 	for key, c := range a.parts {
-		if key == "native" || key == "native-cuda" || key == "native-rocm" || key == "pro" {
+		if key == "native" || key == "pro" || key == "ultra" {
 			continue
 		}
 		if rest != c.Name {
@@ -157,7 +155,7 @@ func (a *aiManager) handle(w http.ResponseWriter, r *http.Request, rest, host st
 }
 func (a *aiManager) hasModel() bool {
 	for id, installed := range a.status.Installed {
-		if installed && id != "wasm" && id != "native" && id != "native-cuda" && id != "native-rocm" && id != "pro" {
+		if installed && id != "wasm" && id != "native" && id != "pro" && id != "ultra" && !isMotor(id) {
 			return true
 		}
 	}
@@ -169,27 +167,28 @@ func (a *aiManager) command(action, id string) {
 		a.cancel()
 		return
 	}
-	isExtraNative := id == "native-cuda" || id == "native-rocm"
+	if a.tool == "vocalia" && isMotor(id) && a.cancel == nil {
+		a.motorCommand(action, id)
+		return
+	}
 	if _, ok := a.parts[id]; a.cancel != nil || id == "wasm" || id == "native" || !ok {
 		return
 	}
 	s.Error = ""
 	driver := "wasm"
-	if id == "pro" {
+	if id == "pro" || id == "ultra" {
 		driver = "native"
-	} else if isExtraNative {
-		driver = ""
 	}
 	switch action {
 	case "remove":
-		if id == "pro" || isExtraNative {
+		if id == "pro" || id == "ultra" {
 			a.engine.stop(false)
 		}
 		if err := a.remove(id); err != nil {
 			s.Error = err.Error()
 			return
 		}
-		if driver != "" && (id == "pro" || !a.hasModel()) {
+		if (driver == "native" && !s.Installed["ultra"] && !s.Installed["pro"]) || (driver == "wasm" && !a.hasModel()) {
 			if err := a.remove(driver); err != nil {
 				s.Error = err.Error()
 			}
@@ -199,11 +198,7 @@ func (a *aiManager) command(action, id string) {
 		s.Total = 0
 		s.Bytes = 0
 		var list []string
-		keys := []string{id}
-		if driver != "" {
-			keys = []string{driver, id}
-		}
-		for _, k := range keys {
+		for _, k := range []string{driver, id} {
 			if !s.Installed[k] {
 				list = append(list, k)
 				s.Total += a.parts[k].Size
@@ -226,7 +221,7 @@ func (a *aiManager) command(action, id string) {
 			a.Lock()
 			defer a.Unlock()
 			if err != nil {
-				if driver != "" && (id == "pro" || !a.hasModel()) {
+				if (driver == "native" && !s.Installed["ultra"] && !s.Installed["pro"]) || (driver == "wasm" && !a.hasModel()) {
 					a.remove(driver)
 				}
 				if ctx.Err() == nil {
@@ -253,8 +248,9 @@ func (a *aiManager) Write(b []byte) (int, error) {
 	a.Unlock()
 	return len(b), nil
 }
-func (a *aiManager) fetch(ctx context.Context, c component) error {
-	if e := os.MkdirAll(a.dir, 0700); e != nil {
+func (a *aiManager) fetch(ctx context.Context, c component) error { return a.fetchInto(ctx, c, a.dir) }
+func (a *aiManager) fetchInto(ctx context.Context, c component, dir string) error {
+	if e := os.MkdirAll(dir, 0700); e != nil {
 		return e
 	}
 	req, e := http.NewRequestWithContext(ctx, "GET", c.URL, nil)
@@ -281,7 +277,7 @@ func (a *aiManager) fetch(ctx context.Context, c component) error {
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
-	f, e := os.CreateTemp(a.dir, ".instalar-*")
+	f, e := os.CreateTemp(dir, ".instalar-*")
 	if e != nil {
 		return e
 	}
@@ -295,7 +291,7 @@ func (a *aiManager) fetch(ctx context.Context, c component) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	return os.Rename(f.Name(), filepath.Join(a.dir, c.Name))
+	return os.Rename(f.Name(), filepath.Join(dir, c.Name))
 }
 
 func (a *aiManager) shutdown() {

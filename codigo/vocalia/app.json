@@ -1,8 +1,8 @@
 {
  "name":"Cuatro Peso Vocalia",
- "description":"Explora 53 categorías con Mega 53, aísla instrumentos y exporta pistas o mezclas sin conexión.",
+ "description":"Separa seis pistas con BS-RoFormer SW o explora 53 categorías con Mega 53. Motores locales opcionales.",
  "category":"Audio",
  "icon":"music",
  "entry":"hub:vocalia",
- "version":"2.0.0"
+ "version":"3.0.0"
 }

@@ -2,19 +2,27 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cuatro Peso Vocalia</title><link rel="stylesheet" href="app.css"><script defer src="archive.js"></script><script defer src="app.js"></script><script defer src="pro.js"></script></head>
 <body>
-<header><button id="back">← Volver</button><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Vocalia</strong><small>IA LOCAL</small><button id="manage" hidden>Gestionar IA</button></header>
+<header><button id="back">← Volver</button><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Vocalia</strong><small>3.0 · IA LOCAL</small><button id="manage" hidden>Gestionar IA</button></header>
 <main>
 <section class="intro" id="intro" hidden>
  <div class="art"><span>CUATRO PESO &nbsp; / &nbsp; VOCALIA</span></div>
  <div class="details"><small>INSTALACIÓN OPCIONAL</small><h1 id="headline">Elige tu IA</h1>
- <p>Descarga solo lo que quieras usar. Después, todo el audio se procesa en tu equipo sin conexión.</p>
+ <div id="rig"><b id="gpuName">Detectando equipo…</b><span id="ram"></span></div>
+ <div class="tabs"><button id="modelsTab" aria-pressed="true">Modelos</button><button id="driversTab" aria-pressed="false">Motores y dependencias</button></div>
+ <div id="needsVC" hidden><p>Falta Visual C++ x64 para los motores nativos.</p><label><input type="checkbox" id="autoVC"> Incluir el asistente de Microsoft al instalar la IA o la GPU (+25,6 MB)</label></div>
  <div id="packs">
- <div class="pack"><div><b>Profesional · Mega 53</b><span>53 categorías · Motor nativo independiente<br>Se recomiendan 9 GB de RAM libre</span></div><button id="pro">Instalar</button></div>
- <div class="pack" id="pack-native-cuda" hidden><div><b>NVIDIA · CUDA (opcional)</b><span>Aceleración GPU para Profesional · Requiere CUDA/cuDNN</span></div><button id="native-cuda">Instalar</button></div>
- <div class="pack" id="pack-native-rocm" hidden><div><b>AMD · ROCm / MIGraphX (opcional)</b><span>Aceleración GPU para Profesional en Linux · Requiere ROCm</span></div><button id="native-rocm">Instalar</button></div>
+ <div class="pack"><div><b>Ultra · BS‑RoFormer SW</b><span id="recommend">6 pistas · Voces, batería, bajo, guitarra, piano y otros</span></div><button id="ultra">Instalar</button></div>
+ <div class="pack"><div><b>Profesional · Mega 53</b><span>53 categorías · Motor nativo<br>Se recomiendan 9 GB de RAM libre</span></div><button id="pro">Instalar</button></div>
  <div class="pack"><div><b>Multipista</b><span>Voces, batería, bajo, guitarra, piano y otros</span></div><button id="multi" class="primary">Instalar</button></div>
  <div class="pack"><div><b>Voz e instrumental</b><span>Edición clásica de dos pistas</span></div><button id="vocals">Instalar</button></div>
  <div class="pack"><div><b>Principal y coros</b><span>Complemento para Multipista y el modo clásico</span></div><button id="kara">Instalar</button></div>
+ </div>
+ <div id="drivers" hidden>
+ <div class="pack"><div><b>CPU y DirectML</b><span id="nativeNote">Incluidos al instalar Ultra o Profesional</span></div><span id="included">Compartidos</span></div>
+ <div class="pack"><div><b>NVIDIA · CUDA 12.8</b><span id="cudaNote"></span></div><button id="cuda" disabled>Instalar CUDA</button></div>
+ <div class="pack"><div><b>AMD · ROCm 7.2.1</b><span id="rocmNote"></span></div><button id="rocm" disabled>Instalar ROCm</button></div>
+ <div class="pack"><div><b>Visual C++ x64</b><span>Microsoft · Asistente de Windows · 25,6 MB</span></div><button id="vc" disabled>Instalar</button></div>
+ <p>CUDA y ROCm incluyen Python y PyTorch para Vocalia. Instala solo el motor que necesites. Mantén al día el controlador de video. Las pistas se procesan sin conexión.</p>
  </div>
  <p id="engine"></p>
  <div id="loading" hidden><progress id="loadBar" max="100"></progress><p id="amount"></p><button id="cancel">Cancelar descarga</button></div>
@@ -23,18 +31,18 @@
 </section>
 <section id="workspace" hidden>
  <div class="hero"><small>CUATRO PESO VOCALIA</small><h1>Estudio multipista</h1><p>Separa, escucha y mezcla cada parte de tu canción.</p></div>
- <div id="modePanel"><div class="line"><label>Separación <select id="mode"><option value="pro">Profesional · Mega 53</option><option value="multi">Multipista · 6 pistas</option><option value="vocals">Voz e instrumental</option></select></label>
+ <div id="modePanel"><div class="line"><label>Separación <select id="mode"><option value="ultra">Ultra · BS‑RoFormer SW</option><option value="pro">Profesional · Mega 53</option><option value="multi">Multipista · 6 pistas</option><option value="vocals">Voz e instrumental</option></select></label>
  <label id="extraLabel"><input id="extra" type="checkbox"> Separar voz principal y coros</label></div>
  <p id="hint"></p>
  <div id="studio" hidden>
-  <div class="line"><label>Procesamiento<select id="device"><option value="auto">Automático</option><option value="cpu">CPU</option><option value="cuda">NVIDIA · CUDA</option><option value="rocm">AMD · ROCm (MIGraphX)</option><option value="dml">Windows · DirectML (NVIDIA/AMD)</option></select></label>
+  <div class="line"><label>Procesamiento<select id="device"><option value="auto">Automático</option><option value="cpu">CPU</option><option value="cuda">NVIDIA · CUDA</option><option value="rocm">AMD · ROCm</option><option value="dml">GPU · DirectML</option></select></label>
   <label>Calidad<select id="quality"><option value="fast">Rápida</option><option value="detail">Detallada</option></select></label>
-  <button id="scan">Detectar instrumentos</button></div>
-  <p id="machine"></p>
+  <button id="probe">Probar motor</button><button id="scan">Detectar instrumentos</button></div>
+  <p id="machine"></p><p id="diagnosis" role="status"></p><div id="megaControls">
   <div class="line filters"><input type="search" id="filter" placeholder="Buscar instrumento…" aria-label="Buscar instrumento"><select id="family" aria-label="Familia"><option value="">Todas las familias</option></select>
   <button id="suggested">Sugeridas</button><button id="selectAll">Todas</button><button id="none">Limpiar</button></div>
   <div id="parts"></div><div class="line totals"><b id="count"></b><span id="memory"></span></div>
-  <p id="notice" role="status"></p>
+  <p id="notice" role="status"></p></div>
  </div></div>
  <div id="drop">
  <span class="bars big"><i></i><i></i><i></i><i></i><i></i></span>
@@ -60,5 +68,5 @@
 </section>
 <p id="error" role="alert"></p>
 </main>
-<dialog id="confirm"><h2>¿Quitar este modelo?</h2><p id="warning">Tus archivos guardados seguirán en tu equipo.</p><div class="actions"><button id="keep">Cancelar</button><button class="remove" id="remove">Desinstalar</button></div></dialog>
+<dialog id="confirm"><h2>¿Desinstalar componente?</h2><p id="warning">Tus archivos guardados seguirán en tu equipo.</p><div class="actions"><button id="keep">Cancelar</button><button class="remove" id="remove">Desinstalar</button></div></dialog>
 </body></html>

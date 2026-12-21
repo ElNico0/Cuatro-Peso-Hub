@@ -11,10 +11,8 @@ import (
 	"io"
 	"math"
 	"os"
-	"path"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"unsafe"
 )
 
@@ -37,47 +35,35 @@ func verified(dir string, c component) (*os.File, error) {
 	}
 	return f, nil
 }
-func runtimeFiles(dir, tmp string, bundle component) error {
-	f, e := verified(dir, bundle)
+func runtimeFiles(dir, tmp string) error {
+	f, e := verified(dir, nativeBundle)
 	if e != nil {
 		return e
 	}
 	defer f.Close()
-	zr, e := zip.NewReader(f, bundle.Size)
+	zr, e := zip.NewReader(f, nativeBundle.Size)
 	if e != nil {
 		return e
 	}
-	extracted := 0
-	for _, entry := range zr.File {
-		if entry.FileInfo().IsDir() || path.Base(path.Dir(entry.Name)) != "lib" {
-			continue
-		}
-		name := path.Base(entry.Name)
-		if !strings.HasSuffix(name, ".dll") && !strings.Contains(name, ".so") {
-			continue
-		}
-		rc, e := entry.Open()
+	for _, name := range nativeFiles {
+		entry, e := zr.Open("lib/" + name)
 		if e != nil {
 			return e
 		}
 		target, e := os.OpenFile(filepath.Join(tmp, name), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 		if e != nil {
-			rc.Close()
+			entry.Close()
 			return e
 		}
-		_, e = io.Copy(target, rc)
+		_, e = io.Copy(target, entry)
 		ce := target.Close()
-		rc.Close()
+		entry.Close()
 		if e != nil {
 			return e
 		}
 		if ce != nil {
 			return ce
 		}
-		extracted++
-	}
-	if extracted == 0 {
-		return errors.New("no se encontraron bibliotecas nativas")
 	}
 	return nil
 }
@@ -89,29 +75,10 @@ func rms(b []float32) float32 {
 	}
 	return float32(math.Sqrt(sum / float64(len(b))))
 }
-
-// OrtMIGraphXProviderOptions is the frozen legacy struct in ONNX Runtime C API.
-type migraphxOptions struct {
-	deviceID, fp16, fp8, int8, useNativeCal int32
-	_                                       int32
-	calTable                                *byte
-	saveModel                               int32
-	_                                       int32
-	savePath                                *byte
-	loadModel                               int32
-	_                                       int32
-	loadPath                                *byte
-	exhaustiveTune                          bool
-	_                                       [7]byte
-	memLimit                                uintptr
-	arenaExtendStrategy                     int32
-	_                                       int32
-}
-
-func professionalChild(mode string) error {
-	bundle, ok := nativeBundleFor(mode)
-	if !ok {
-		return errors.New("motor de aceleración no compatible en este sistema")
+func professionalChild(gpu bool, id string) error {
+	c, n := modelSpec(id)
+	if n == 0 {
+		return errors.New("modelo desconocido")
 	}
 	baseDir, e := os.UserConfigDir()
 	if e != nil {
@@ -122,21 +89,21 @@ func professionalChild(mode string) error {
 	if e != nil {
 		return e
 	}
-	if e = runtimeFiles(dir, tmp, bundle); e != nil {
+	if e = runtimeFiles(dir, tmp); e != nil {
 		return e
 	}
-	model, e := verified(dir, mega)
+	model, e := verified(dir, c)
 	if e != nil {
 		return e
 	}
 	defer model.Close()
-	sym, e := nativeLoad(tmp, mode)
+	sym, e := nativeLoad(tmp)
 	if e != nil {
 		return e
 	}
 	// Offsets in the stable ONNX Runtime C API v23 table, counted in pointers.
 	var getBase func() *[2]uintptr
-	var getAPI func(uint32) *[220]uintptr
+	var getAPI func(uint32) *[97]uintptr
 	purego.RegisterFunc(&getBase, sym("OrtGetApiBase"))
 	purego.RegisterFunc(&getAPI, getBase()[0])
 	api := getAPI(23)
@@ -175,30 +142,12 @@ func professionalChild(mode string) error {
 	check(set(options, int32(max(1, min(8, runtime.NumCPU()/2)))))
 	purego.RegisterFunc(&set, api[23])
 	check(set(options, 1))
-	switch mode {
-	case "dml":
-		fn := sym("OrtSessionOptionsAppendExecutionProvider_DML")
-		if fn == 0 {
-			return errors.New("DirectML no está disponible en este motor")
+	if gpu {
+		if sym("OrtSessionOptionsAppendExecutionProvider_DML") == 0 {
+			return errors.New("DirectML no disponible")
 		}
-		purego.RegisterFunc(&set, fn)
-		check(set(options, 0))
-	case "cuda":
-		var createCUDA func(*uintptr) uintptr
-		var appendCUDA func(uintptr, uintptr) uintptr
-		var releaseCUDA func(uintptr)
-		purego.RegisterFunc(&createCUDA, api[205])
-		purego.RegisterFunc(&appendCUDA, api[204])
-		purego.RegisterFunc(&releaseCUDA, api[208])
-		var cudaOpts uintptr
-		check(createCUDA(&cudaOpts))
-		defer releaseCUDA(cudaOpts)
-		check(appendCUDA(options, cudaOpts))
-	case "rocm":
-		opts := migraphxOptions{memLimit: ^uintptr(0)}
-		var appendMIGX func(uintptr, *migraphxOptions) uintptr
-		purego.RegisterFunc(&appendMIGX, api[209])
-		check(appendMIGX(options, &opts))
+		purego.RegisterFunc(&set, sym("OrtSessionOptionsAppendExecutionProvider_DML"))
+		check(set(options, int32(machineInfo().Adapter)))
 	}
 	purego.RegisterFunc(&newSession, api[7])
 	path := nativePath(model.Name())
@@ -207,17 +156,17 @@ func professionalChild(mode string) error {
 	check(cpuMem(1, 0, &mem))
 	purego.RegisterFunc(&wrap, api[49])
 	x := make([]float32, blockSize*2)
-	y := make([]float32, len(x)*planes)
+	y := make([]float32, len(x)*n)
 	var pin runtime.Pinner
 	pin.Pin(&x[0])
 	pin.Pin(&y[0])
 	defer pin.Unpin()
 	check(wrap(mem, &x[0], uintptr(4*len(x)), &[]int64{1, 2, blockSize}[0], 3, 1, &input))
-	check(wrap(mem, &y[0], uintptr(4*len(y)), &[]int64{1, planes, 2, blockSize}[0], 4, 1, &output))
+	check(wrap(mem, &y[0], uintptr(4*len(y)), &[]int64{1, int64(n), 2, blockSize}[0], 4, 1, &output))
 	purego.RegisterFunc(&runModel, api[9])
 	inName, outName := &[]byte("audio\x00")[0], &[]byte("stems\x00")[0]
-	var selected [planes]byte
-	powers := make([]float32, planes)
+	selected := make([]byte, n)
+	powers := make([]float32, n)
 	for {
 		if _, e = io.ReadFull(os.Stdin, selected[:]); e != nil {
 			return e

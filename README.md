@@ -18,18 +18,33 @@ Las actualizaciones no conservan respaldos. Los archivos que cambian se mueven t
 
 ## Cuatro Peso Vocalia
 
+### Ultra y aceleración local
+
+En **Vocalia → Gestionar IA → Modelos** instala **Ultra · BS-RoFormer SW**. Descarga 756,3 MB de pesos y, si hace falta, 15,9 MB de ONNX Runtime compartidos con Profesional. En el estudio elige **Detallada** para usar un solapamiento del 50 %. Obtendrás seis pistas de bajo, batería, otros, voces, guitarra y piano. La separación varía según la mezcla.
+
+En **Motores y dependencias** revisa las gráficas detectadas, su VRAM dedicada y la RAM total y libre. El menú de procesamiento se aplica a Ultra y Profesional. Con **Probar motor** se ejecuta un bloque sintético sin abrir una canción. Puede tardar varios minutos. Si falla, copia el mensaje del diagnóstico. Puedes mantener CPU o probar otro motor.
+
+| Motor | Uso en Windows x64 |
+|---|---|
+| CPU | Disponible con el motor nativo. Puede tardar más que la canción. |
+| DirectML | Incluido con el motor nativo. Usa el adaptador DXGI con mayor VRAM dedicada. Ultra usa una exportación adaptada para DirectML. |
+| CUDA | Paquete opcional con PyTorch 2.9.1 y CUDA 12.8, aproximadamente 2,90 GB de descarga. Requiere una NVIDIA y un controlador compatibles. |
+| ROCm | Paquete opcional para Windows 11 con PyTorch 2.9.1 y ROCm 7.2.1, aproximadamente 2,22 GB de descarga. Revisa la [matriz de AMD](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/compatibility/compatibilityrad/windows/windows_compatibility.html) y el controlador indicado para esa versión. El botón permanece desactivado para la RX 7600. |
+
+**Automático** prioriza CUDA y después ROCm cuando ya se instalaron y validaron. Para Ultra puede usar DirectML con al menos 5 GiB de VRAM. Para Mega 53 exige antes una prueba manual satisfactoria de DirectML en esa sesión. Si falla la GPU durante la separación se reintenta en CPU y se muestra el diagnóstico. La elección manual mantiene el motor seleccionado y muestra el error si falla.
+
+Los botones de instalación incluyen automáticamente las bibliotecas del motor elegido y prueban una operación en la GPU. Reserva espacio adicional para descomprimir los paquetes. El controlador de la gráfica se gestiona por separado. El asistente de Visual C++ x64 se ofrece cuando faltan DLL del sistema. Si lo marcas, Windows te pedirá completar la instalación. Puedes quitar CUDA y ROCm individualmente sin modificar Python del sistema ni los controladores. Visual C++ es compartido por otras aplicaciones y se administra desde Windows.
+
 ### Profesional · Mega 53
 
-En **Gestionar IA → Profesional** instala el modelo y su motor nativo para Windows x64. La descarga opcional de 1,43 GB queda fuera de las actualizaciones. Se verifica el SHA-256 de ambos archivos. El modelo se ejecuta localmente. Al quitarlo, también se retira su motor. Si Windows no puede cargar ONNX Runtime comprueba el [redistribuible de Visual C++ x64](https://aka.ms/vs/17/release/vc_redist.x64.exe).
-
-1. Elige **Profesional** y abre el audio. La opción automática intenta DirectML en la GPU predeterminada de Windows si detecta al menos 5 GiB de memoria dedicada. Si el proceso falla se reintenta el bloque en CPU. También puedes escoger CPU desde el principio. Para poca memoria usa Multipista o el modo clásico. Se recomiendan unos 9 GiB libres para Profesional y memoria adicional para las pistas.
+1. Instala **Profesional** para localizar instrumentos concretos. Su descarga de 1,42 GB comparte el motor de Ultra. Se recomiendan unos 9 GiB de RAM libre más la memoria de las pistas.
 2. Elige manualmente entre 53 categorías o usa **Detectar instrumentos**. Se analizan hasta tres fragmentos de unos tres segundos y se sugieren las categorías con señal destacada. Un instrumento breve o suave puede pasar inadvertido. Los resultados son estimaciones. Revisa las sugerencias antes de separar.
-3. Usa el buscador y las familias para elegir las pistas. **Rápida** procesa menos bloques. **Detallada** solapa la mitad de cada bloque. La primera carga puede superar un minuto y el proceso completo en CPU puede durar mucho más que la canción. Seleccionar menos pistas reduce el consumo de memoria del editor. El modelo calcula todas las salidas en cada bloque.
+3. Usa el buscador y las familias para elegir las pistas. **Rápida** procesa menos bloques. **Detallada** solapa la mitad de cada bloque. La primera carga puede superar un minuto y el proceso completo en CPU puede durar mucho más que la canción. Seleccionar menos pistas reduce el consumo de memoria del editor. En ONNX Runtime se calculan todas las salidas por bloque.
 4. Pulsa **Separar pistas**. Las categorías pueden solaparse. Si eliges batería y bombo, por ejemplo, puedes terminar escuchando el bombo dos veces. Usa Solo para comparar y M para silenciar. Para reconstruir la mezcla original utiliza Multipista. Las 53 categorías incluyen voz principal, coros y voces en conjunto. No recuperan una pista independiente de cada cantante ni de cada instrumento idéntico.
 
 ### Modos ligeros
 
-En **Gestionar IA** puedes instalar o desinstalar cada modelo. El motor de 11,2 MB se comparte entre los modelos de Vocalia. Se elimina al quitar el último. Remova y las canciones guardadas se conservan por separado. Una vez instalado el modelo, el procesamiento funciona sin conexión en tu equipo.
+En **Gestionar IA** puedes instalar o desinstalar cada modelo. El motor de 11,2 MB se comparte entre los modelos ligeros. Se elimina al quitar el último. Remova y las canciones guardadas se conservan por separado. Una vez instalado el modelo, el procesamiento funciona sin conexión en tu equipo.
 
 | Modelo opcional | Descarga sin motor | Qué separa |
 | --- | ---: | --- |

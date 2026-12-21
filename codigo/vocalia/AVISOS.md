@@ -17,3 +17,9 @@ Portada de [Unsplash](https://images.unsplash.com/photo-1516280440614-37939bbacd
 - [MVSep Mega 53, BS-RoFormer](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.21) de ZFTurbo y MVSep. [Exportación ONNX](https://github.com/tucktuckg00se/intersect-stem-models/releases/tag/v0.2.0). Las categorías se superponen.
 - [ONNX Runtime 1.24.2](https://github.com/microsoft/onnxruntime) de Microsoft y DirectML en Windows. [Paquetes nativos](https://github.com/tucktuckg00se/intersect-ort-providers/releases/tag/ort-1.24.2). El modelo y los binarios nativos son descargas opcionales desde sus proveedores. Se conservan sus licencias y avisos en el paquete descargado.
 - [purego](https://github.com/ebitengine/purego), licencia Apache 2.0 en codigo/vendor/github.com/ebitengine/purego/LICENSE.
+
+## Ultra y motores opcionales de Vocalia 3.0
+
+- [BS-RoFormer SW de jarredou](https://huggingface.co/jarredou/BS-ROFO-SW-Fixed), [exportación adaptada para DirectML](https://github.com/tucktuckg00se/intersect-stem-models/releases/tag/v0.2.2). El archivo de pesos se descarga una sola vez por modelo.
+- La implementación de inferencia en PyTorch se basa en la arquitectura de [Intersect Stem Models](https://github.com/tucktuckg00se/intersect-stem-models). Se incluyen sus avisos y los de los modelos en la carpeta de licencias.
+- [Python embebido](https://www.python.org/downloads/release/python-31210/), [PyTorch](https://pytorch.org/), [CUDA](https://developer.nvidia.com/cuda-toolkit), [ROCm para Windows](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html) y [Visual C++ x64](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) se descargan desde sus proveedores con sus respectivas condiciones. Las versiones y hashes están en motor_packages.go. Consulta las licencias de cada componente antes de redistribuirlo. El ZIP del Hub no contiene estas dependencias.

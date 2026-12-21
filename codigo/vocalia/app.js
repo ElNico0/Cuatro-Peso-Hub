@@ -4,8 +4,7 @@ const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 const back=()=>parent.postMessage('library',location.origin)
 let timer,installed=false,requesting=false,context,original,tracks=[],worker,busy=false,offset=0,epoch=0,playing=false,animation,solo=-1,filename='',tick
 let modelsReady={},removeId='',first=true,lastMode='',historyCut=[],startMark=0,endMark=0
-const packs={pro:['Profesional',1415950413],multi:['Multipista',136428532],vocals:['Voz e instrumental',29703204],kara:['Principal y coros',52786726]}
-const gpuPacks={'native-cuda':'NVIDIA · CUDA','native-rocm':'AMD · ROCm (MIGraphX)'}
+const packs={ultra:['Ultra · BS-RoFormer SW',756271929],pro:['Profesional',1415950413],multi:['Multipista',136428532],vocals:['Voz e instrumental',29703204],kara:['Principal y coros',52786726]}
 const mb=n=>(n/1e6).toFixed(1).replace('.',',')+' MB'
 $('back').onclick=back
 function screen(setup){
@@ -22,51 +21,46 @@ async function models(Action='status',ID=''){
   const res=await fetch('models',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Action,ID})})
   if(!res.ok)throw Error()
   const s=await res.json(),m=s.Installed,loading=!!s.Busy
-  modelsReady=m;installed=(m.pro&&m.native)||(m.wasm&&(m.multi||m.vocals))
+  const hadUltra=modelsReady.ultra
+  modelsReady=m;installed=((m.ultra||m.pro)&&m.native)||(m.wasm&&(m.multi||m.vocals))
   for(const [id,[name,size]] of Object.entries(packs)){
-   const b=$(id),ready=m[id]&&(id==='pro'?m.native:m.wasm)
-   b.textContent=id==='kara'&&!m.wasm?'Instalar · '+mb(size):ready?'Desinstalar':'Instalar · '+mb(size+(m.wasm?0:11210254))
-   if(id==='pro'&&!ready)b.textContent='Instalar · 1,43 GB'
+   const b=$(id),native=id==='pro'||id==='ultra',ready=m[id]&&(native?m.native:m.wasm)
+   const motor=native?(m.native?0:(machine.Native||15877768)):(m.wasm?0:11210254)
+   b.textContent=ready?'Desinstalar':'Instalar · '+mb(size+motor)
    b.setAttribute('aria-label',b.textContent+' · '+name)
-   b.className=ready?'remove':id==='multi'?'primary':''
+   b.className=ready?'remove':id==='ultra'?'primary':''
    b.disabled=loading||(id==='kara'&&!(m.vocals||m.multi)&&!ready)
    b.onclick=()=>{
-    if(!ready)return models('install',id)
+    if(!ready)return installPack(id)
     removeId=id
     $('warning').textContent='Se quitará «'+name+'». Tus archivos guardados se conservarán. El motor se elimina al quitar el último modelo.'
     $('confirm').showModal()
    }
   }
-  for(const [id,name] of Object.entries(gpuPacks)){
-   const available=id in m
-   show('pack-'+id,available)
-   if(!available)continue
-   const b=$(id),ready=!!m[id]
-   b.textContent=ready?'Desinstalar':'Instalar'
-   b.setAttribute('aria-label',b.textContent+' · '+name)
-   b.className=ready?'remove':''
-   b.disabled=loading||(!ready&&!(m.pro&&m.native))
-   b.onclick=()=>{
-    if(!ready)return models('install',id)
-    removeId=id
-    $('warning').textContent='Se quitará «'+name+'». Tus archivos guardados se conservarán. Profesional seguirá funcionando con DirectML o CPU.'
-    $('confirm').showModal()
+  const prev=currentDownload
+  currentDownload=s.Busy
+  if(prev==='vc'&&!loading){
+   const pending=afterVC;afterVC=''
+   await inspectMachine()
+   if(pending&&!s.Error&&machine.VC){
+    timer=setTimeout(()=>models('install',pending),0)
    }
   }
+  drawDrivers(loading)
   if(first){screen(!installed||loading);first=false}
   if(!installed||loading)screen(true)
   $('headline').textContent=installed?'Gestionar IA':'Elige tu IA'
-  $('engine').textContent='Profesional incluye su motor. Los demás modelos comparten un motor de 11,2 MB.'
+  $('engine').textContent='Los tamaños incluyen las dependencias necesarias. Ultra y Profesional comparten motor. Los modelos clásicos usan CPU.'
   $('later').textContent=installed?'Abrir estudio':'Ahora no';$('later').disabled=loading
-  show('loading',loading);$('error').textContent=s.Error||''
+  show('loading',loading);$('cancel').disabled=s.Stage?.startsWith('Completa')||false;$('error').textContent=s.Error||''
   if(loading){
    $('loadBar').value=s.Bytes/Math.max(1,s.Total)*100
-   const busyName=packs[s.Busy]?packs[s.Busy][0]:gpuPacks[s.Busy]||s.Busy
-   $('amount').textContent=busyName+' · '+mb(s.Bytes)+' de '+mb(s.Total)
+   $('amount').textContent=(s.Stage||packs[s.Busy]?.[0]||driverNames[s.Busy])+' · '+mb(s.Bytes)+' de '+mb(s.Total)
    timer=setTimeout(()=>models(),400)
   }else{
-   if(m.pro&&m.native&&!lastPro)lastMode='pro'
-   else if(!lastMode||!m[lastMode]||(!lastMulti&&m.multi))lastMode=m.multi?'multi':m.vocals?'vocals':m.pro?'pro':'multi'
+   if(m.ultra&&m.native&&!hadUltra)lastMode='ultra'
+   else if(m.pro&&m.native&&!lastPro)lastMode='pro'
+   else if(!lastMode||!m[lastMode]||(!lastMulti&&m.multi))lastMode=m.ultra?'ultra':m.multi?'multi':m.vocals?'vocals':m.pro?'pro':'multi'
    lastPro=m.pro
    lastMulti=m.multi
    $('mode').value=lastMode
@@ -80,10 +74,10 @@ async function models(Action='status',ID=''){
 let lastMulti=false,lastPro=false
 function updateMode(){
  const multi=$('mode').value==='multi',missing=!modelsReady[$('mode').value]
- const hint=$('hint'),proMode=$('mode').value==='pro'
+ const hint=$('hint'),proMode=['pro','ultra'].includes($('mode').value)
  show('extraLabel',!proMode);show('studio',proMode&&!missing)
  if(proMode&&!missing){
-  hint.textContent='Elige pistas o analiza hasta tres fragmentos para obtener sugerencias. La IA puede omitir instrumentos o mezclar sonidos.'
+  hint.textContent=$('mode').value==='ultra'?'Seis pistas · Bajo, batería, otros, voces, guitarra y piano. Usa Detallada para suavizar las uniones.':'Elige pistas o analiza hasta tres fragmentos para obtener sugerencias. La IA puede omitir instrumentos o mezclar sonidos.'
   proUpdate()
   return
  }
@@ -94,10 +88,10 @@ function updateMode(){
  }
  $('separate').disabled=missing||busy
 }
-$('mode').onchange=()=>{lastMode=$('mode').value;updateMode()}
+$('mode').onchange=()=>{$('diagnosis').textContent='';lastMode=$('mode').value;updateMode()}
 $('extra').onchange=()=>{if(!modelsReady.kara){$('extra').checked=false;setup()}}
 $('later').onclick=()=>installed?screen(false):back()
-$('cancel').onclick=()=>models('cancel')
+$('cancel').onclick=()=>{afterVC='';models('cancel')}
 $('keep').onclick=()=>$('confirm').close()
 $('remove').onclick=()=>{$('confirm').close();models('remove',removeId)}
 window.addEventListener("DOMContentLoaded",()=>models())
@@ -308,7 +302,7 @@ function runMulti(done){
 }
 $('separate').onclick=()=>{
  if(!original||busy||!modelsReady[$('mode').value])return
- if($('mode').value==='pro')return runPro(false)
+ if(['pro','ultra'].includes($('mode').value))return runPro(false)
  beginJob()
  const multi=$('mode').value==='multi'
  const names=multi?['Voces','Batería','Bajo','Guitarra','Piano','Otros']:['Voces','Instrumental']

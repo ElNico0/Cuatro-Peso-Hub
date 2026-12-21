@@ -32,3 +32,34 @@ func TestProEndpoint(t *testing.T) {
 		}
 	}
 }
+
+func TestHardwareRouting(t *testing.T) {
+	h := hardware{WinBuild: 22621}
+	h.addGPU(graphics{"Intel UHD", 256 << 20, 0x8086, 0})
+	h.addGPU(graphics{"AMD Radeon RX 7600", 8 << 30, 0x1002, 1})
+	if h.ROCm || h.CUDA || h.Adapter != 1 || h.VRAM != 8<<30 || len(h.GPUs) != 2 {
+		t.Fatal(h)
+	}
+	h.addGPU(graphics{"NVIDIA GeForce RTX 4060", 8 << 30, 0x10de, 2})
+	if !h.CUDA || h.ROCm {
+		t.Fatal(h)
+	}
+	h.addGPU(graphics{"AMD Radeon RX 9070 XT", 16 << 30, 0x1002, 3})
+	if !h.ROCm || h.Adapter != 3 {
+		t.Fatal(h)
+	}
+	h = hardware{WinBuild: 19045}
+	h.addGPU(graphics{"AMD Radeon RX 9070 XT", 16 << 30, 0x1002, 0})
+	if h.ROCm {
+		t.Fatal("Windows 10")
+	}
+}
+func TestRuntimeManifest(t *testing.T) {
+	for _, set := range [][]component{commonWheels, cudaWheels, amdWheels, vcSetup, {ultra, mega, nativeBundle}} {
+		for _, c := range set {
+			if !shaPattern.MatchString("sha256:"+c.Hash) || c.Size <= 0 || len(c.URL) < 9 || c.URL[:8] != "https://" {
+				t.Fatal(c)
+			}
+		}
+	}
+}
