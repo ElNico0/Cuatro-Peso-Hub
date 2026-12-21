@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuatro Peso Hub</title>
+<link rel="icon" href="logo.ico">
+<link rel="stylesheet" href="hub.css">
+<script src="updates.js" defer></script>
+<script src="hub.js" defer></script>
+</head>
+<body>
+<aside>
+ <button class="brand" data-go="home" aria-label="Cuatro Peso Hub, Inicio"><img src="logo.webp" alt="Hámster 4 peso"><span>Cuatro Peso<b>HUB</b></span></button>
+ <nav id="nav" aria-label="Navegación"></nav>
+ <div id="shortcuts"></div>
+ <nav id="extra" aria-label="Herramientas del Hub"></nav>
+ <div class="local"><i></i>Modo local <span id="version">v1.0</span></div>
+</aside>
+<main>
+ <header><h1 id="title">Inicio</h1>
+  <div class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Buscar aplicaciones" aria-label="Buscar aplicaciones"><kbd>Ctrl K</kbd></div>
+  <button class="primary" data-do="add"><span data-icon="plus"></span>Añadir app</button>
+ </header>
+ <div id="content"></div>
+</main>
+<section id="desk" hidden><div id="strip"><button id="backHub"><img src="logo.webp" alt="">Cuatro Peso Hub</button><div id="tabs" role="group" aria-label="Herramientas abiertas"></div><button id="closeAll" title="Cerrar todas las pestañas" aria-label="Cerrar todas las pestañas" data-icon="x"></button></div></section>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

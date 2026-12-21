@@ -1,0 +1,8 @@
+{
+  "name": "Subtoma",
+  "category": "Subtítulos",
+  "icon": "type",
+  "description": "Divide tu guion en subtítulos. Ajusta el largo de las frases y copia cada bloque al editor.",
+  "entry": "hub:subtoma",
+  "version": "2.0.0"
+}

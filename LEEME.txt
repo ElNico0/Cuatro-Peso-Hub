@@ -1,0 +1,51 @@
+CUATRO PESO HUB v1.0  •  Windows 10 y 11 x64
+
+Extrae el ZIP en una carpeta nueva y abre Cuatro Peso Hub.exe.
+Conserva las carpetas apps, codigo y motor junto al ejecutable.
+El motor de interfaz viene incluido. No necesitas instalar WebView2, Node.js
+ni Electron. Usa el ejecutable de la carpeta principal para iniciar el Hub.
+El programa no requiere permisos de administrador y no tiene firma digital.
+Cierra la versión anterior antes de usar esta. No mezcles sus carpetas.
+
+ACTUALIZACIONES
+En Ajustes pulsa Buscar actualizaciones. Puedes activar Buscar al iniciar.
+Las versiones se publican en github.com/ElNico0/Cuatro-Peso-Hub/releases.
+Necesitas conexión y una carpeta con permisos de escritura. Guarda tu trabajo
+y cierra las demás instancias antes de pulsar Instalar y reiniciar.
+Deja al menos 1,5 GB disponibles. El Hub conserva un respaldo por instalación.
+Cuando compruebes que todo funciona, puedes borrar los respaldos que ya no uses.
+Si necesitas volver atrás, abre el ejecutable de la carpeta Respaldo-v…
+Los proyectos adicionales permanecen en apps, en la carpeta original.
+
+Pulsa Volver dentro de cualquier herramienta para regresar a la biblioteca.
+También puedes pulsar el logo de Cuatro Peso Hub o usar Alt + flecha izquierda.
+Las pestañas permanecen abiertas con tus cambios mientras usas otra herramienta.
+
+Arrastra una pestaña por su nombre y suéltala en la posición que prefieras.
+Pulsa Esc durante el arrastre para cancelar. Con el foco sobre una pestaña
+también puedes moverla con Alt + Mayús + flecha izquierda o derecha.
+El orden se conserva mientras las pestañas sigan abiertas.
+
+La × junto al nombre cierra esa pestaña al instante, sin preguntar.
+La × del extremo derecho de la barra pide confirmación para cerrar todas
+y volver a la biblioteca. El botón de cierre de Windows sale del Hub.
+Guarda tus resultados antes de cerrar. Usa Ctrl+K para buscar en la biblioteca.
+
+
+• Melodia convierte archivos locales y acepta enlaces públicos compatibles.
+  La pestaña Imágenes ofrece miniaturas, imágenes y ZIP. Las plataformas pueden
+  limitar el acceso. Usa contenido propio o autorizado. Conserva apps\melodia\bin.
+• Pixora convierte y escala imágenes. Admite lotes y modo de pixel art.
+• Diálogos de Terraria crea PNG transparentes con alineación y altura ajustables.
+• Subtoma divide guiones en subtítulos y conserva el último borrador local.
+
+Las cuatro herramientas están compiladas en el Hub. Electron presenta las
+vistas en la ventana de Windows. Una conexión de bucle local en 127.0.0.1
+solo dura mientras el Hub está activo. Los auxiliares multimedia trabajan en
+segundo plano. Los accesos externos que agregues tú se abren con Windows.
+
+El perfil y el borrador de Subtoma están en %APPDATA%\Cuatro Peso Hub.
+El aviso de Melodia conserva su preferencia en %APPDATA%\Melodia Cuatro Peso.
+Las carpetas de versiones antiguas permanecen independientes.
+
+Código y compilación en codigo\README.md. Fotos de Unsplash en codigo\licencias\Fotos.txt.

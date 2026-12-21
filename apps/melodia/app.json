@@ -1,0 +1,8 @@
+{
+  "name": "Melodia Cuatro Peso",
+  "description": "Descarga música, videos y miniaturas de tus redes favoritas. Convierte archivos a MP3, MP4 y GIF.",
+  "category": "Multimedia",
+  "entry": "hub:melodia",
+  "version": "2.0.0",
+  "icon": "audio-lines"
+}

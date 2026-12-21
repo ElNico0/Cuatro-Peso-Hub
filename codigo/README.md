@@ -1,0 +1,92 @@
+# Cuatro Peso Hub
+
+Aplicación de escritorio para Windows x64. Go integra los cuatro módulos, el catálogo y el perfil. Electron 45.8.2 presenta una interfaz con HTML, CSS y JavaScript locales. La librería de aplicaciones funciona sin cuentas y sin servidor central.
+
+## Compilar en Windows
+
+Instala Go 1.26 o posterior para x64. Cierra el Hub y ejecuta `compilar.bat` en esta carpeta. El script ejecuta las pruebas y genera o reemplaza el ejecutable junto a las carpetas `apps` y `motor`. Las dependencias de Go están en `vendor`. No se necesita Node ni un compilador de C para el Hub.
+
+Desde una terminal en esta carpeta puedes compilar para Windows con estos comandos de PowerShell.
+
+```powershell
+go test -buildvcs=false -mod=vendor ./...
+$env:GOOS="windows"
+$env:GOARCH="amd64"
+$env:CGO_ENABLED="0"
+go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H=windowsgui -s -w" -o "../Cuatro Peso Hub.exe" .
+```
+
+Para probar la interfaz en Linux, genera el binario con `go build -buildvcs=false -mod=vendor -o ../hub-dev .` y ejecuta `../hub-dev`. Abre la dirección que aparece en la terminal y detén el servidor con Ctrl+C. Este modo usa xdg-open, admite pegar rutas y sirve para desarrollar la interfaz. Melodia y el selector nativo requieren Windows.
+
+## Motor portátil
+
+La distribución de Windows incluye el motor completo. El ZIP de fuentes incluye el código que controla la ventana en `motor/resources/app` y omite los binarios de Electron y de las herramientas multimedia. Para modificar el programa con el mínimo de pasos usa el código incluido en el paquete para Windows.
+
+Para crear el paquete completo usa el proyecto de GitHub y ejecuta `npm ci --prefix build --ignore-scripts` y `python build/package.py` desde la raíz del proyecto. La distribución de Windows ya trae el motor dentro de `motor/Cuatro Peso Hub.exe`. Abre el ejecutable de la raíz. La copia de la carpeta motor necesita la sesión creada por el iniciador.
+
+El script compilar.bat permite probar cambios de Go en una copia local del paquete de Windows. Para distribuir una versión con los recursos y metadatos de ambos ejecutables usa el empaquetador del repositorio. El Hub y el motor llevan la misma identidad visual y Windows puede mostrar varias instancias.
+
+## Actualizaciones
+
+En Ajustes puedes buscar versiones y activar la comprobación al inicio. La consulta utiliza la API pública de GitHub. Cada descarga exige una versión estable más reciente y el ZIP de Windows x64 de ese repositorio, con el tamaño y el SHA-256 que publica GitHub. El instalador comprueba el manifiesto y las rutas. La integridad depende de la cuenta, los permisos del repositorio y GitHub. El binario se distribuye sin firma de Windows.
+
+Después de confirmar, el Hub se cierra y un auxiliar sustituye el ejecutable, motor, codigo, las cuatro herramientas integradas, LEEME.txt y release.json. Se conserva una carpeta Respaldo-v… con los archivos anteriores. Los proyectos adicionales en apps y el perfil se mantienen. Guarda tus cambios de desarrollo en un clon de Git separado antes de actualizar. En caso de problemas cierra todas las instancias y recupera la versión desde su respaldo.
+
+El iniciador Go conserva el servidor local mientras la ventana está abierta. El motor recibe una dirección local de un solo uso por el entorno del proceso hijo. Se deshabilita la integración de Node en las vistas y se limita la navegación al origen de esta sesión. Las descargas de medios públicos siguen a cargo del módulo Go. El perfil del Hub se conserva en la misma carpeta que en la versión 2.0.
+
+## Accesos externos opcionales sin recompilar
+
+Elige **Desarrollo → Crear proyecto** para generar el ejemplo. También puedes crear una carpeta en `apps` con un nombre único de hasta 64 caracteres. Empieza con una letra ASCII o número y usa letras ASCII, números, guiones o guiones bajos. Mantén el identificador estable para preservar los favoritos. El título que se muestra al usuario sí admite espacios y tildes.
+
+Para una aplicación llamada «Mis notas» puedes usar una carpeta `apps/mis-notas` y este archivo `app.json` codificado en UTF-8.
+
+```json
+{
+  "name": "Mis notas",
+  "entry": "index.html",
+  "description": "Anota ideas y tareas.",
+  "category": "Productividad",
+  "version": "1.0.0",
+  "icon": "notebook-pen"
+}
+```
+
+- Se requieren `name` y `entry`. La ruta de inicio debe apuntar a un archivo local .exe, .html o .htm dentro del paquete. Para un programa de escritorio puedes usar `bin/MisNotas.exe`. Conserva sus dependencias en la misma estructura. El Hub no interpreta líneas de comandos.
+- Los campos de texto admiten texto plano. La versión identifica cada edición del paquete. El Hub muestra los cambios al volver a leer el catálogo.
+- Puedes usar los iconos audio-lines, layers, message-square-text, app-window, music, image, video, wrench, gamepad-2, code-xml, brush, box, puzzle, type y notebook-pen.
+- Opcionalmente añade `cover.webp` para la tarjeta y `banner.webp` para la portada, con proporciones aproximadas de 2.25 a 1 y 3 a 1. También se admiten .jpg y .png de hasta 12 MiB por archivo. Reserva la izquierda del banner para el texto. El carrusel usa hasta ocho programas con imagen.
+- Pulsa **Actualizar biblioteca** o reinicia el Hub. Si falta el archivo o el manifiesto está dañado, la aplicación queda fuera del catálogo y se muestra un aviso.
+
+No incluyas contraseñas ni rutas privadas en los proyectos compartidos. Cada aplicación es independiente y puede acceder a los recursos que le permita el sistema operativo. Revisa los programas externos antes de abrirlos.
+
+## Dónde cambiar el código
+
+| Archivo | Función |
+| --- | --- |
+| ui/index.html, ui/hub.css, ui/hub.js | Interfaz, colores, animaciones y navegación |
+| ui/icons.svg y ui/logo.webp | Iconos y foto original |
+| logo_windows_amd64.syso | Icono de Windows compilado a partir de ui/logo.ico |
+| catalog.go | Lectura de manifiestos, acciones y persistencia |
+| main.go | Recursos embebidos y API de sesión en la interfaz local |
+| platform_windows.go | Ventana, selector de archivos y apertura de aplicaciones |
+| plantilla/index.html | Base que se copia al crear un proyecto |
+| catalog_test.go | Pruebas del catálogo, perfil y aislamiento de solicitudes |
+
+Vuelve a compilar al modificar el código del Hub o la plantilla incorporada. Los cambios en paquetes de apps se detectan sin recompilar. La plantilla solo se aplica a proyectos nuevos.
+
+
+## Herramientas integradas
+
+La distribución de fuentes omite los binarios auxiliares de terceros. Para convertir audio o video copia la carpeta apps/melodia/bin completa del ZIP de Windows en la misma ubicación. También puedes editar el código directamente en la distribución de Windows. Las pruebas de Go y la compilación del Hub funcionan sin estos binarios.
+
+- main.go e internal.go controlan la sesión local. Una entrada de un solo uso establece la cookie de sesión. Las vistas internas requieren una solicitud de marco. El modo de desarrollo para Linux imprime esa entrada una sola vez en la terminal.
+- melodia/ es un paquete de Go importado directamente por el Hub. Su interfaz está en melodia/ui. Se compila junto al Hub, sin ejecutable ni servidor independiente.
+- modules/*.inc contienen los documentos HTML, CSS y JavaScript integrados mediante go:embed. Ábrelos en el editor como HTML. Edita esos archivos directamente y vuelve a ejecutar compilar.bat. La sección de desarrollo del Hub crea accesos externos, no módulos integrados.
+- pixora-src incluye los archivos auxiliares del motor, sus dependencias y su código C. Si modificas pixels.c recompila con Zig según compilar-wasm.sh y sustituye la cadena Base64 del motor anterior en modules/pixora.inc por la del nuevo pixels.wasm.
+- ui/hub.js gestiona las pestañas y la biblioteca. ui/hub.css contiene los temas y animaciones. Las portadas y los nombres se leen desde apps. Conserva los identificadores melodia, pixora, dialogos y subtoma.
+- Para añadir un módulo incorporado incluye su identificador en builtin, agrega su archivo modules/identificador.inc y crea apps/identificador/app.json con entry igual a hub:identificador. Incorpora solo módulos de confianza porque comparten el origen de la ventana. Recompila y adapta TestSession.
+- Ejecuta go test -buildvcs=false -mod=vendor ./... desde codigo. El test de sesión verifica que la entrada no se reutiliza y que las herramientas rechazan navegación directa.
+
+## Licencias
+
+El código original de Cuatro Peso Hub y de su integración se ofrece bajo MIT. Consulta LICENSE. Las fotografías, logo del usuario, fuentes, marcas, modelos y componentes externos conservan los derechos de sus titulares. Revisa licencias, vendor, pixora-src y apps/melodia/licencias antes de redistribuir. El Hub no está afiliado a Steam, Discord ni Terraria.

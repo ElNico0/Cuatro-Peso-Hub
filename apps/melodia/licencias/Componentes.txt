@@ -1,0 +1,41 @@
+Melodia Cuatro Peso para Windows x64
+Los programas de la carpeta bin son utilidades independientes. Se ejecutan
+como procesos separados. Los binarios distribuidos proceden de sus proyectos
+o distribuidores sin modificaciones.
+
+yt-dlp 2026.12.12 para Windows
+https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
+El código fuente principal es de dominio público. La distribución binaria
+incluye dependencias con licencias propias. La distribución de PyInstaller
+incluye componentes bajo GPLv3. Véase también la copia de GPLv3 en FFmpeg.txt.
+https://github.com/yt-dlp/yt-dlp#licensing
+
+FFmpeg y FFprobe 9.1 Essentials de Gyan Doshi (GPLv3)
+https://www.gyan.dev/ffmpeg/builds/
+https://github.com/GyanD/codexffmpeg/releases/tag/9.1
+https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+FFmpeg-README.txt detalla el código de origen y la configuración de compilación.
+
+Deno 2.9.9
+https://github.com/denoland/deno/tree/v2.9.9
+
+Inter, Lucide y Go
+https://github.com/rsms/inter
+https://lucide.dev/
+https://go.dev/
+
+Para recompilar el Hub con Melodia integrada ejecuta codigo\compilar.bat.
+
+Hashes SHA-256 de las distribuciones de origen
+yt-dlp.exe sha256:4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6 https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe
+deno.zip sha256:efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip
+ffmpeg.zip sha256:b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip
+
+
+Galería de imágenes
+fflate para crear el ZIP local. Licencia MIT en fflate.txt.
+https://github.com/101arrowz/fflate
+golang.org/x/net/html v0.65.0 para leer metadatos de las páginas.
+Se incluye el código usado y su licencia en codigo/vendor/golang.org/x/net.
+https://pkg.go.dev/golang.org/x/net/html

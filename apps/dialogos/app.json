@@ -1,0 +1,8 @@
+{
+  "name": "Diálogos de Terraria",
+  "description": "Diseña cajas de diálogo con texto y respuestas a tu gusto. Expórtalas en PNG con fondo transparente.",
+  "category": "Diseño",
+  "entry": "hub:dialogos",
+  "version": "2.0.0",
+  "icon": "message-square-text"
+}

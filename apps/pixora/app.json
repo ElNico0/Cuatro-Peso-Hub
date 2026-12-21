@@ -1,0 +1,8 @@
+{
+  "name": "Pixora",
+  "description": "Convierte imágenes entre formatos y aumenta su resolución hasta 4× con escalado local.",
+  "category": "Imágenes",
+  "entry": "hub:pixora",
+  "version": "2.0.0",
+  "icon": "layers"
+}

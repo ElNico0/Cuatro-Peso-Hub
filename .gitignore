@@ -1,0 +1,14 @@
+/dist/
+/.cache/
+/build/node_modules/
+/apps/melodia/bin/
+/motor/*
+!/motor/resources/
+/motor/resources/*
+!/motor/resources/app/
+/Cuatro Peso Hub.exe
+/codigo/hub*
+*.tmp
+*.log
+__pycache__/
+/hub-dev

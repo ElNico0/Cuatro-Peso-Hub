@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contador de texto</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10111a;color:#f8f8ff;font:16px system-ui}
+main{max-width:760px;margin:10vh auto;padding:24px}small{color:#bba8ff;letter-spacing:2px}
+textarea{font:inherit;color:inherit;padding:20px;width:100%;background:#1c1e2b;min-height:260px;border:1px solid #36394a;border-radius:14px;outline-color:#ad8fff}
+footer{display:flex;gap:18px;align-items:center;flex-wrap:wrap;color:#d2c6ff;margin-top:15px}
+button{margin-left:auto;background:#7650ef;color:white;border:0;border-radius:9px;padding:12px 22px;cursor:pointer}
+</style>
+<main>
+ <small>CUATRO PESO HUB</small>
+ <h1>Contador de texto</h1>
+ <textarea id="texto" aria-label="Texto" placeholder="Escribe o pega un texto aquí…" autofocus></textarea>
+ <footer><output id="total"></output><button id="limpiar">Limpiar</button></footer>
+</main>
+<script>
+ // Cambia la interfaz y esta función para crear tu propio programa.
+ const texto=document.querySelector('#texto')
+ function contar(){
+   const palabras=texto.value.match(/\S+/gu)||[]
+   const caracteres=Array.from(texto.value).length
+   document.querySelector('#total').textContent=palabras.length+' palabras · '+caracteres+' caracteres'
+ }
+ texto.oninput=contar
+ document.querySelector('#limpiar').onclick=()=>{texto.value='';contar();texto.focus()}
+ contar()
+</script>
+</html>

@@ -1,0 +1,65 @@
+name: Publicar Cuatro Peso Hub
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hub-releases
+  cancel-in-progress: false
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Probar el catálogo y la actualización en Windows
+        working-directory: codigo
+        run: go test -buildvcs=false -mod=vendor ./...
+  release:
+    needs: windows
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      HUB_VERSION: 1.0.${{ github.run_number }}
+      HUB_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Preparar editor de recursos de Windows
+        run: npm ci --prefix build --ignore-scripts --no-audit
+      - name: Probar, compilar y verificar el ZIP
+        run: python3 build/package.py
+      - name: Publicar la descarga del Hub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$HUB_VERSION"
+          if gh release view "$tag" --repo "$HUB_REPO" >/dev/null 2>&1; then
+            echo "La versión ya existe. Usa Run workflow para crear una nueva."
+            exit 1
+          fi
+          gh release create "$tag" "dist/Cuatro-Peso-Hub-$tag-Windows-x64.zip" \
+            --repo "$HUB_REPO" --target "$GITHUB_SHA" --latest \
+            --title "Cuatro Peso Hub $tag" \
+            --notes "Windows x64 · Compilación de $GITHUB_SHA. Extrae el ZIP completo y abre Cuatro Peso Hub.exe."
