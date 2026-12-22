@@ -12,3 +12,11 @@
 *.log
 __pycache__/
 /hub-dev
+
+# Android
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+/android/storepass

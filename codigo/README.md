@@ -107,3 +107,24 @@ La distribución de fuentes omite los binarios auxiliares de terceros. Para conv
 ## Licencias
 
 El código original de Cuatro Peso Hub y de su integración se ofrece bajo MIT. Consulta LICENSE. Las fotografías, logo del usuario, fuentes, marcas, modelos y componentes externos conservan los derechos de sus titulares. Revisa licencias, vendor, pixora-src y apps/melodia/licencias antes de redistribuir. El Hub no está afiliado a Steam, Discord ni Terraria.
+
+## Enlace
+
+La interfaz de enlace/ se abre dentro del Hub. enlace.go inicia una escucha TLS efímera solo en la IPv4 privada elegida, separada del servidor local del Hub. El QR usa go-qrcode (licencia en vendor/github.com/skip2/go-qrcode/LICENSE) e incluye la dirección, el secreto de invitación y la huella SHA-256 del certificado temporal. El modo Compatible conserva el último JPEG en memoria. El protocolo 2 en video.go negocia una conexión TLS bidireccional con la sesión confirmada. Live.java usa MediaCodec con entrada Surface y un solo VirtualDisplay por autorización. El visor usa WebCodecs con VP8 o H.264 Annex B y dibuja los fotogramas en un canvas. Al saturarse la cola de cuatro paquetes se solicita un fotograma clave. La app intenta ajustar la tasa de bits cuando se bloquean los envíos.
+
+Las acciones se aceptan desde el visor local, con origen comprobado, sesión y transmisión vigentes, permiso explícito, límites de valores y una imagen reciente. Touch.java vuelve a comprobar la autorización, el tamaño de pantalla y el bloqueo antes de cada gesto. El servicio de Accesibilidad no solicita el contenido de ventanas ni las teclas. No hay comandos de consola ni acceso a ADB. Los tests de video_test.go cubren el rechazo de solicitudes fuera del visor, inválidas, antiguas o sin permiso.
+
+El Hub reserva hasta 10 GiB por sesión compartidos entre ambos equipos, con un máximo de 100 archivos de hasta 10 GiB cada uno. Los envíos en curso cuentan para ambos límites. Eliminar un archivo de la sesión libera su espacio. Las pruebas de enlace_limits_test.go comprueban los límites, los envíos simultáneos y las transferencias interrumpidas.
+
+Cada archivo usa un identificador aleatorio independiente del nombre. El código móvil se distribuye en la carpeta android del ZIP de fuentes.
+
+## Segundo monitor con spacedesk
+
+El panel en enlace/spacedesk.js usa rutas POST locales protegidas por la sesión del Hub y la comprobación del origen. No se registran en el servidor TLS del teléfono. El QR abre Google Play y no contiene secretos de Enlace. El visor oficial se comunica con el controlador directamente. Ni el MSI ni el visor se redistribuyen.
+
+spacedesk_windows.go identifica el producto MSI por UpgradeCode, nombre y editor. Comprueba por separado el servicio, la consola y las pantallas secundarias. La instalación verifica el tamaño y SHA-256 fijados en spacedesk.go y la firma con WinVerifyTrust. El asistente de Windows se abre de forma visible. Para cambiar de versión, confirma los identificadores y la firma del MSI oficial, actualiza la URL, el nombre, tamaño, versión y hash y ejecuta las pruebas con HUB_TEST_SPACEDESK_MSI apuntando a la copia local del paquete. Las pruebas no ejecutan el instalador. El panel ofrece el sitio oficial si el paquete deja de estar disponible.
+
+## Segundo monitor con el visor de Enlace
+
+monitor_windows.go obtiene las pantallas extendidas con EnumDisplayMonitors y GetMonitorInfoW. La captura GDI se limita al rectángulo de la pantalla secundaria autorizada. Si cambia su geometría, se termina la transmisión. Este modo no instala controladores.
+El PC autoriza una única conexión durante dos minutos. Cada imagen viaja por la sesión TLS en un mensaje de cuatro bytes de longitud en orden de red seguido del JPEG, de hasta 4 MiB. Al cerrar el visor, cambiar de sesión o detener el envío, la autorización deja de ser válida. El servidor comprueba la sesión y el token del teléfono, además del identificador de la invitación. Las pruebas utilizan una fuente de imágenes simulada.

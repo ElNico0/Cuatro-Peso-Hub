@@ -1,0 +1,154 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuatro Peso Enlace</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="spacedesk.css"><script src="client.js" defer></script><script src="video.js" defer></script><script src="spacedesk.js" defer></script></head>
+<body>
+<header><button id="back">← Volver</button><b>Cuatro Peso Enlace</b><span id="badge">Sin conexión</span><button id="stop" class="danger" hidden>Desconectar</button></header>
+<main>
+<nav class="link-switch" aria-label="Herramientas de Enlace">
+ <button id="classicTab" aria-controls="classic" aria-pressed="true">Pantalla y archivos</button>
+ <button id="deskTab" aria-controls="desk" aria-pressed="false">Segundo monitor <span>spacedesk</span></button>
+</nav>
+<div id="desk" hidden>
+ <div class="sd-heading">
+  <div><h1>Extiende tu escritorio</h1><p>Usa el teléfono como otra pantalla de Windows. Puedes hacerlo sin emparejar Enlace.</p></div>
+  <button id="sdRefresh">Actualizar estado</button>
+ </div>
+ <div class="sd-grid">
+  <div class="box sd-pc">
+   <div class="sd-line"><small>01 &nbsp; PC · WINDOWS</small><span class="sd-state" id="sdChip">Comprobando…</span></div>
+   <h2>Controlador de spacedesk</h2>
+   <p id="sdIntro">Comprobando la instalación en este equipo.</p>
+   <div class="sd-facts">
+    <div><span>Versión instalada</span><b id="sdVersion">—</b></div>
+    <div><span>Servicio de Windows</span><b id="sdService">—</b></div>
+   </div>
+   <div class="sd-buttons">
+    <button id="sdInstall" class="primary" hidden>Instalar spacedesk</button>
+    <button id="sdConsole" class="primary" hidden>Abrir consola</button>
+    <button id="sdSite">Sitio oficial ↗</button>
+    <button id="sdRemove" hidden>Desinstalar</button>
+   </div>
+   <div id="sdJob" hidden role="status">
+    <div class="sd-line"><span id="sdMessage"></span><button id="sdCancel" hidden>Cancelar</button></div>
+    <progress id="sdProgress" aria-label="Descarga de spacedesk" hidden></progress>
+   </div>
+   <div class="sd-note">El asistente de Windows pide tu autorización. Puedes quitar el controlador sin afectar las transferencias de Enlace.</div>
+  </div>
+  <div class="box sd-android">
+   <div class="sd-line"><small>02 &nbsp; TELÉFONO · ANDROID</small></div>
+   <h2>Conecta el visor</h2>
+   <div class="sd-store">
+    <img id="sdQr" width="108" height="108" alt="QR para instalar spacedesk desde Google Play" hidden>
+    <div><b>spacedesk Viewer</b><p>Escanea este QR con la cámara de Android. Abre Google Play para instalar el visor.</p>
+    <button id="sdPlay" class="sd-link">Abrir Google Play ↗</button></div>
+   </div>
+   <div class="sd-method" role="group" aria-label="Conexión del visor">
+    <button id="sdWifi" aria-pressed="true">Wi-Fi</button><button id="sdCable" aria-pressed="false">Cable USB</button>
+   </div>
+   <div id="sdNetwork">
+    <p>En la consola, activa <b>Driver ON</b> y <b>Local Area Network</b>. Conecta ambos equipos a la misma red privada y elige tu PC en el visor.</p>
+    <div id="sdIps"><span>IP del PC</span><b id="sdIP">—</b></div>
+    <p class="sd-mini">En <b>Control</b>, activa <b>Password Protection and Encryption</b> para proteger la conexión.</p>
+   </div>
+   <div id="sdWired" hidden>
+    <p>En la consola, abre <b>Communication Interfaces</b> y marca <b>USB Cable Android</b>. Abre el visor y conecta el teléfono al PC con un cable de datos.</p>
+    <p class="sd-mini">Para volver a transferir archivos por cable, desmarca esa opción. Las transferencias por Wi-Fi de Enlace siguen disponibles.</p>
+   </div>
+  </div>
+  <div class="box sd-display">
+   <small>03 &nbsp; ESCRITORIO</small>
+   <h2 id="sdDisplay">Organiza las pantallas</h2>
+   <p id="sdDisplayTip">Cuando conectes el visor, selecciona Extender en Windows.</p>
+   <div class="sd-buttons">
+    <button class="primary" id="sdExtend" disabled>Extender escritorio</button>
+    <button id="sdSettings">Configuración de pantalla ↗</button>
+   </div>
+  </div>
+ </div>
+ <p id="sdError" role="alert"></p>
+ <div class="sd-footer"><span>Cierra el visor en Android para terminar. Vuelve a Enlace para enviar música o archivos de hasta 10 GiB.</span><button id="sdFiles">Pantalla y archivos →</button></div>
+</div>
+<dialog id="sdConfirm" aria-labelledby="sdTitle">
+ <h2 id="sdTitle"></h2><p id="sdQuestion"></p>
+ <form method="dialog" class="sd-buttons"><button value="cancel" autofocus>Cancelar</button><button value="ok" class="primary" id="sdAccept">Continuar</button></form>
+</dialog>
+<div id="classic">
+
+<section id="pair">
+<div class="steps"><small>ANDROID &nbsp; / &nbsp; WINDOWS</small><h1>Conecta tu teléfono</h1><p>Mira la pantalla de tu teléfono o transfiere archivos de hasta 10 GiB. Para ampliar tu escritorio, abre Segundo monitor.</p>
+<ol><li>Conecta ambos equipos a la misma red privada.</li><li>Abre <b>Cuatro Peso Enlace</b> en Android y pulsa <b>Escanear QR</b>.</li><li>Compara los seis dígitos y acepta la conexión en este equipo.</li></ol>
+<label for="net">Red del PC</label>
+<div class="row"><select id="net"></select><button id="refresh">Actualizar</button></div>
+<p class="foot">Si Windows solicita permiso de red, permite el acceso en tu red privada. Si usas una VPN, selecciona la dirección de tu Wi-Fi o Ethernet.</p>
+</div>
+<div class="box" id="codeBox">
+<div id="off"><div class="placeholder">QR</div><h2>Sesión local</h2><p>El código será válido por 3 minutos. Mantenlo en privado.</p><button class="primary" id="start" disabled>Generar QR</button></div>
+<div id="waiting" hidden><img alt="Código de vinculación" id="qr"><h2>Escanea desde Enlace</h2><p id="time"></p><button id="renew">Generar otro código</button></div>
+<div id="pending" hidden><small>SOLICITUD DE CONEXIÓN</small><h2 id="phone"></h2><p>Confirma solo si ves el mismo código en tu teléfono.</p><strong id="pin"></strong><button class="primary" id="accept">Aceptar teléfono</button><button id="reject">Rechazar</button></div>
+</div></section>
+<section id="connected" hidden>
+<div class="box" id="viewer">
+<div id="directions" role="group" aria-label="Dirección de pantalla">
+<button id="phoneView" aria-pressed="true">Teléfono → PC</button><button id="pcView" aria-pressed="false">Segundo monitor</button>
+</div>
+<div id="monitorPanel" hidden>
+<div class="station">
+<small>WINDOWS &nbsp; / &nbsp; ANDROID</small>
+<h2 id="deskTitle">Amplía tu escritorio</h2>
+<p id="deskTip">Arrastra ventanas a la pantalla extendida de Windows para verlas en tu teléfono.</p>
+<div id="monitorReady" hidden>
+<b id="monitorName"></b>
+<p id="monitorStatus" role="status"></p>
+<button id="monitorStop" class="danger">Detener</button>
+</div>
+</div>
+<div id="monitorConfig">
+<div id="sdShortcut"><div><b>Segundo monitor con spacedesk</b><p>Conecta el visor de Android por Wi-Fi o USB. No necesitas Virtual Driver Control.</p></div><button id="sdSetup">Configurar</button></div>
+<div class="row"><label for="display">Pantalla extendida</label><button id="rescan">Actualizar lista</button></div>
+<select id="display"></select>
+<details id="monitorHelp" hidden>
+<summary>Otra opción para usar el visor de Enlace</summary>
+<p>Si Windows ya reconoce otra pantalla, puedes transmitirla desde aquí. También puedes crear una con Virtual Display Driver. El controlador es externo y requiere permisos de administrador.</p>
+<ol>
+<li>En la página del proyecto elige Virtual Driver Control para x64, con firma. Instala el controlador desde su panel y crea una pantalla.</li>
+<li>En Windows, pulsa Win + P y elige <b>Extender</b>. En Configuración de pantalla, coloca la nueva pantalla a la derecha o izquierda.</li>
+<li>Vuelve aquí y pulsa <b>Actualizar lista</b>.</li>
+</ol>
+<button id="driver">Abrir proyecto oficial ↗</button>
+</details>
+<button id="displays">Configuración de pantalla ↗</button>
+<label for="preset">Calidad de transmisión</label>
+<select id="preset">
+<option value="light">Ahorro · hasta 960 px y 15 FPS</option>
+<option value="balanced" selected>Equilibrada · hasta 1280 px y 24 FPS</option>
+<option value="sharp">Texto nítido · hasta 1920 px y 20 FPS</option>
+</select>
+<p id="monitorHint">Se verá toda la pantalla elegida, incluido el cursor. El audio y los controles se quedan en el PC.</p>
+<button class="primary" id="shareDesktop" disabled>Compartir con Android</button>
+</div>
+<p id="monitorNote" role="status"></p>
+<p id="monitorError" role="alert"></p>
+</div>
+<div id="mobilePanel">
+
+<div class="row"><h2>Pantalla en vivo</h2><button id="full">Ampliar</button></div>
+<div id="stage"><div id="idle"><small>VISTA PREVIA</small><h2>Listo para transmitir</h2><p>En Android, elige <b>Compartir pantalla</b> para ver o <b>Compartir con control</b> para usar el ratón.</p></div><canvas id="movie" aria-label="Pantalla del teléfono" hidden></canvas><img id="screen" alt="Pantalla de Android" hidden></div>
+<div class="row"><span id="stats">Esperando a Android</span><span id="access">Solo vista</span></div>
+<div id="remote" hidden><div class="row"><button id="backPhone">← Atrás</button><button id="homePhone">Inicio</button><button id="recentPhone">Recientes</button></div>
+<span>Clic para tocar · Arrastra o usa la rueda para deslizar · Clic derecho para volver</span></div>
+<span id="vError" role="status"></span>
+</div>
+</div>
+<div class="box" id="files">
+<h2>Archivos y música</h2><p>Para enviar al teléfono, elige archivos aquí y guárdalos desde la app Android.</p>
+<input type="file" id="picker" multiple hidden>
+<button id="choose">＋ &nbsp; Elegir o arrastrar archivos</button>
+<progress max="100" id="bar" hidden></progress><p id="progress" role="status"></p>
+<div class="row"><b>En esta sesión</b><span id="usage"></span></div>
+<progress id="capacity" value="0" max="1" aria-label="Espacio ocupado o reservado en esta sesión"></progress>
+<span id="slots"></span>
+<div id="list"></div>
+<p class="foot"><span id="limit"></span> Guarda los archivos y quítalos con × para liberar espacio. Al desconectar se borran las copias temporales.</p>
+</div></section>
+<p id="error" role="alert"></p>
+</div></main></body></html>

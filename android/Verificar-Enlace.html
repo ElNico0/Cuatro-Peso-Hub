@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Enlace · Verificar descarga</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf4ff;background:#0c111c;font:16px/1.5 system-ui;display:grid;place-items:center;min-height:100svh;padding:20px}main{width:min(520px,100%);min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;color:#96beff;font-weight:650;letter-spacing:.11em;font-size:12px}header span{color:#77e3c7;font-weight:500;letter-spacing:0;background:#122c32;padding:4px 10px;border-radius:30px}
+section{margin-top:18px;padding:clamp(19px,5vw,32px);border:1px solid #304160;background:linear-gradient(135deg,#1b304f,#181d2c 65%);border-radius:22px}
+h1{font-size:clamp(24px,5vw,31px);line-height:1.15;letter-spacing:-.04em;margin:3px 0 12px}
+p{color:#c2cce0;margin:10px 0 18px}label{position:relative;display:block;background:#336bdf;text-align:center;border-radius:12px;font-weight:650;cursor:pointer;padding:14px 10px}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}label:focus-within{outline:3px solid #b3d9ff}
+small{display:block;color:#9aa9c1;margin:16px 3px;font-size:13px}article{overflow-wrap:anywhere;margin-top:20px;border-top:1px solid #405172;padding-top:18px}article p{font-size:14px;margin:8px 0}
+strong{color:#79e1bf}strong.warn{color:#ffd095}code{font-size:12px;display:block;color:#adbed5}
+</style>
+<main><header>CUATRO PESO • ENLACE <span>Sin conexión</span></header>
+<section><h1>Verifica tu descarga</h1>
+<p>Elige el APK de Enlace que Android rechazó. Podrás comprobar si llegó completo y qué versión tienes.</p>
+<label>Elegir archivo APK<input type="file" id="pick" aria-label="Elegir archivo APK"></label>
+<article id="result" aria-live="polite" hidden><strong></strong><p></p><code></code></article>
+</section>
+<small>El archivo se lee en este dispositivo. Esta página no instala aplicaciones ni envía información. Compara las versiones 1.0 a 1.2.0 de esta conversación.</small>
+<noscript>Abre esta página en un navegador con JavaScript para comprobar el APK.</noscript>
+</main>
+<script>
+const versions=[{"bytes": 291316, "name": "v1.0", "sha": "05fed1ecdb4764439422c4064e1ab664166e06b844c858bb5ecf92b12281629e"}, {"bytes": 316326, "name": "v1.1", "sha": "ece14a31036d81ecdfedce2e9babf192bdc62961abba79479a6b348e1015974b"}, {"bytes": 578446, "name": "v1.1.1", "sha": "621cabf7e2f6521926dd6c204e78016712d25326717e62dc862cf0aba7591beb"}, {"bytes": 574284, "name": "v1.1.1 Solo vista", "sha": "eecb0c30ba76d3cefe57a006be79e41e6e17ece4e114343c33932c72f8523fe8"}, {"bytes": 307812, "name": "v1.1.2", "sha": "f4a28dba345237c245bba2888192db9ad10a5ee67e3fb4b9aead173435df41a2"}, {"bytes": 303650, "name": "v1.1.2 Solo vista", "sha": "7916f00a994e08ac814b87714f709efb37c4944bb8296c8a7d87305dffecc719"}, {"bytes": 311908, "name": "1.2.0-Android", "sha": "7f6244bbff52cac175bc0f5f6a58304e87fa4cff5acc9fe444def0610d40f032"}, {"bytes": 311842, "name": "1.2.0-Solo-Vista", "sha": "ec6efc5779c7b0494ac3c775d0df45e47075d03736d88b12b578f07dc5310b1d"}];
+const input=document.getElementById('pick'),box=document.getElementById('result');
+let choice=0;
+function show(ok,title,msg,extra=''){
+ box.hidden=false;
+ box.querySelector('strong').className=ok?'':'warn';
+ box.querySelector('strong').textContent=title;
+ box.querySelector('p').textContent=msg;
+ box.querySelector('code').textContent=extra;
+}
+input.onchange=async()=>{
+ const id=++choice, file=input.files[0];
+ if(!file)return;
+ const size=file.size.toLocaleString('es-CL')+' bytes';
+ const known=versions.find(v=>v.bytes===file.size);
+ if(!known){
+   show(false,'El tamaño no coincide',file.name+' ocupa '+size+'. Si descargaste un ZIP, extrae el APK y elígelo aquí. Si es el APK, vuelve a obtenerlo de la fuente original.');
+   return;
+ }
+ if(!window.crypto?.subtle){
+   show(false,'Solo coincide el tamaño','Tiene el tamaño de '+known.name+'. Para comparar también su contenido, abre el verificador en Chrome o Edge desde el PC.',size);return;
+ }
+ try{
+  const bytes=await file.arrayBuffer();
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+  if(choice!==id)return;
+  if(hash===known.sha){
+   show(true,'Archivo íntegro · '+known.name,'El contenido coincide con el original. Si Android rechaza la instalación, anota el mensaje completo. Esta prueba no evalúa las restricciones del teléfono.',size+' · SHA-256 '+hash);
+  }else show(false,'El contenido difiere','No instales esta copia. Descarga de nuevo el archivo original.',size+' · SHA-256 '+hash);
+ }catch(e){if(choice===id)show(false,'No se pudo leer','Copia el APK al almacenamiento interno o al PC y vuelve a elegirlo.');}
+};
+</script></html>

@@ -32,7 +32,7 @@ func TestSession(t *testing.T) {
 	check("/start", false, 302)
 	check("/start", false, 404)
 	check("/hub/", false, 200)
-	for _, name := range []string{"vocalia", "remova", "melodia", "pixora", "dialogos", "subtoma"} {
+	for _, name := range []string{"enlace","vocalia", "remova", "melodia", "pixora", "dialogos", "subtoma"} {
 		path := "/hub/tool/" + name + "/"
 		check(path, false, 404)
 		check(path, true, 200)

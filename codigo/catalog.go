@@ -46,6 +46,7 @@ type State struct {
 	Warnings, Changes []string
 }
 type Hub struct {
+	link bridge
 	State
 	dir, profile string
 	updates      *updater
@@ -84,7 +85,7 @@ func within(dir, name string) bool {
 func (h *Hub) readApp(id string) (App, error) {
 	a := App{ID: id}
 	dir := filepath.Join(h.dir, "apps", id)
-	if id == "remova" || id == "vocalia" {
+	if id == "remova" || id == "vocalia" || id == "enlace" {
 		dir = filepath.Join(h.dir, "codigo", id)
 	}
 	if !slug.MatchString(id) || !within(dir, "app.json") {
@@ -146,6 +147,8 @@ func priority(id string) string {
 		return "1"
 	case "dialogos":
 		return "2"
+	case "enlace":
+		return "6"
 	case "vocalia":
 		return "5"
 	case "remova":
@@ -168,7 +171,7 @@ func (h *Hub) scan() error {
 		if !f.IsDir() || strings.HasPrefix(f.Name(), ".") {
 			continue
 		}
-		if f.Name() != "remova" && f.Name() != "vocalia" {
+		if f.Name() != "remova" && f.Name() != "vocalia" && f.Name() != "enlace" {
 			ids = append(ids, f.Name())
 		}
 	}
@@ -177,6 +180,9 @@ func (h *Hub) scan() error {
 	}
 	if _, err := os.Stat(filepath.Join(h.dir, "codigo", "vocalia", "app.json")); err == nil {
 		ids = append(ids, "vocalia")
+	}
+	if _, err := os.Stat(filepath.Join(h.dir, "codigo", "enlace", "app.json")); err == nil {
+		ids = append(ids, "enlace")
 	}
 	for _, id := range ids {
 		a, err := h.readApp(id)
@@ -310,7 +316,7 @@ func (h *Hub) apply(q Request) error {
 		}
 		h.Recent[q.ID] = time.Now().UnixMilli()
 	case "folder":
-		if q.ID == "remova" || q.ID == "vocalia" {
+		if q.ID == "remova" || q.ID == "vocalia" || q.ID == "enlace" {
 			return openLocal(filepath.Join(h.dir, "codigo", q.ID))
 		}
 		if app != nil && app.Internal {

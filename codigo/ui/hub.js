@@ -50,7 +50,7 @@ function paint(animate=false){
  $('#title').textContent=search.value?'Resultados':pages[page][0]
  $('#nav').innerHTML=['home','all','favorites','recent'].map(navLink).join('')
  $('#extra').innerHTML=['dev','settings'].map(navLink).join('')
- const links=[...state.Apps].sort(byTime).slice(0,6)
+ const links=[...state.Apps].sort(byTime).slice(0,7)
  $('#shortcuts').innerHTML=links.length?'<h3>Acceso rápido</h3>'+links.map(a=>'<button data-do="launch" title="'+esc(a.name)+'" data-id="'+esc(a.ID)+'">'+badge(a)+'<span class="label cut">'+esc(a.name)+'</span></button>').join(''):''
  if(animate){content.classList.remove('animate');void content.offsetHeight;content.classList.add('animate')}
  content.innerHTML=!search.value&&page==='settings'?settings():!search.value&&page==='dev'?dev():library()
@@ -263,7 +263,7 @@ function openTool(id){
 }
 
 function renderTabs(){
- const short={melodia:'Melodia',dialogos:'Diálogos',pixora:'Pixora',subtoma:'Subtoma',remova:'Remova',vocalia:'Vocalia'}
+ const short={melodia:'Melodia',dialogos:'Diálogos',pixora:'Pixora',subtoma:'Subtoma',remova:'Remova',vocalia:'Vocalia',enlace:'Enlace'}
  $('#tabs').innerHTML=Array.from(mounted,([k,frame])=>{
   const app=find(k),name=esc(frame.title),selected=k===active
   return '<div class="hubTab'+(selected?' selected':'')+'">'+

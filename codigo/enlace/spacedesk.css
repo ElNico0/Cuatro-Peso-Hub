@@ -1,0 +1,71 @@
+main{padding-top:clamp(15px,2.2vw,28px)}
+.link-switch,.sd-method{display:flex;align-items:stretch;gap:4px;background:#111725;border:1px solid #2a3449;border-radius:14px;padding:4px}
+.link-switch{margin:0 auto 24px;width:fit-content;max-width:100%}
+.link-switch button,.sd-method button{background:transparent;color:var(--dim);border-color:transparent;padding:9px 17px}
+.link-switch span{display:inline-block;color:#a7d7ff;margin-left:5px;font-size:11px}
+.link-switch [aria-pressed=true],.sd-method [aria-pressed=true]{background:#233c63;color:#f4f8ff;border-color:#355c91}
+#desk{max-width:1100px;margin:0 auto;animation:enter .22s ease-out}
+.sd-heading,.sd-line,.sd-buttons,.sd-footer,#sdShortcut,#sdIps{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sd-heading{margin:0 0 19px}
+.sd-heading h1{margin:0 0 5px;font-size:clamp(25px,3vw,33px);letter-spacing:-.95px}
+#desk p,#sdShortcut p,#sdConfirm p{font-size:13px;line-height:1.57;margin:7px 0 15px}
+.sd-heading p,#sdShortcut p{margin:0!important}
+.sd-heading button,#sdShortcut button,.sd-footer button{flex-shrink:0}
+.sd-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.sd-grid>.box{padding:clamp(17px,2vw,25px);border-radius:18px}
+.sd-pc{background:linear-gradient(119deg,#1c2c48,#192132 75%);border-color:#334a6c}
+.sd-grid h2{margin-top:8px}
+.sd-android{grid-column:2;grid-row:1/3}
+.sd-line{min-height:26px}
+.sd-state{border-radius:30px;color:#a3d5ff;background:#233f66;padding:4px 10px;font-weight:650;font-size:11px}
+.sd-state.online{background:#173f3e;color:#89ead0}
+.sd-state.warn{color:#ffce8e;background:#46382c}
+.sd-facts{display:flex;border:1px solid #32405a;background:#1019289c;border-radius:12px;padding:12px 0;margin:12px 0 16px}
+.sd-facts>div{flex:1;padding:0 14px}
+.sd-facts>div+div{border-left:1px solid #344058}
+.sd-facts b{display:block;margin-top:2px;font-size:14px;letter-spacing:-.2px}
+.sd-buttons{justify-content:flex-start;gap:8px;flex-wrap:wrap}
+#desk button,#sdShortcut button,#sdConfirm button{font-size:12px}
+.sd-note,#desk p.sd-mini,.sd-footer span{font-size:12px;color:var(--dim)}
+.sd-note{margin-top:14px}
+#sdRemove{color:#ffb9b7;border:1px solid #513844;background:#2c2332}
+#sdJob{border:1px solid #365073;border-radius:11px;padding:9px 12px;margin-top:12px;background:#111e31}
+#sdMessage{color:#a9d5ff}
+#sdProgress{width:100%;margin-top:4px;height:7px;accent-color:#6bc8fa}
+#sdError,#sdJob.problem #sdMessage{color:#ffb8af}#sdError:empty{display:none}
+.sd-store{display:flex;align-items:center;gap:16px;margin:16px 0 21px}
+.sd-store img{flex:none;display:block;border-radius:10px;background:white;image-rendering:pixelated;width:122px;height:122px}
+#desk .sd-store p{margin:4px 0 6px;font-size:12px}
+.sd-method button{flex:1;padding:8px}
+#desk .sd-link{font-size:12px;color:#9bcaff;border:0;padding:0;background:transparent}
+#desk #sdNetwork p,#desk #sdWired p{margin-top:14px}
+#sdIps{background:#101827;border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+#sdIP{font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:text;text-align:right;color:#95e1d8}
+.sd-footer{margin:15px 1px}
+#sdShortcut{background:#17253a;border:1px solid #304664;border-radius:12px;padding:14px;margin:0 0 12px}
+#sdShortcut p{font-size:12px}
+#monitorHelp summary{font-weight:650;cursor:pointer}
+#sdConfirm{border-radius:20px;border:1px solid #40516e;max-width:min(430px,90vw);padding:24px;background:#1a2131;color:#f2f6ff;box-shadow:0 24px 90px #050913b0}
+#sdConfirm::backdrop{background:#050813b8}
+#sdConfirm form{justify-content:flex-end;margin-top:23px}
+#sdConfirm p{white-space:pre-line}
+@media(max-width:850px){.sd-grid{grid-template-columns:1fr}.sd-android{grid-column:auto;grid-row:auto}.sd-store img{width:114px;height:114px}}
+@media(max-width:580px){.sd-heading,.sd-footer,#sdShortcut{flex-wrap:wrap}.link-switch button{font-size:12px;padding:7px}.link-switch span{display:none}.sd-store{flex-wrap:wrap}.sd-facts>div{padding:0 8px}.sd-line{flex-wrap:wrap;gap:5px}}
+@media(prefers-reduced-motion:reduce){#desk{animation:none}}
+#badge[hidden]+#stop{margin-left:auto}
+@media(min-width:851px) and (max-height:840px){
+ main:has(#desk:not([hidden])){padding:12px 3% 4px}
+ body:has(#desk:not([hidden])) header{padding:9px 3%}
+ .link-switch{margin-bottom:13px}
+ .sd-heading{margin-bottom:12px}
+ .sd-heading h1{font-size:27px;margin-bottom:2px}
+ .sd-grid{gap:12px}
+ .sd-grid>.box{padding:16px 20px}
+ .sd-grid h2{margin-top:4px}
+ #desk p{margin:5px 0 10px}
+ .sd-facts{padding:8px 0;margin:10px 0 12px}
+ .sd-note{margin-top:10px}
+ .sd-store{margin:12px 0 15px}
+ .sd-footer{margin:10px 1px}
+ #desk button:not(.sd-link){padding:8px 12px}
+}

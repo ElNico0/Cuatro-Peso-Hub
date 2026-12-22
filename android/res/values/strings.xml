@@ -1,0 +1,3 @@
+<resources>
+ <string name="gesture_description">Permite que el PC que vinculas con Enlace toque, deslice y use Atrás, Inicio o Recientes. Solo durante una transmisión que autorices con control. No lee el texto de las ventanas. Puedes detenerlo desde la notificación.</string>
+</resources>

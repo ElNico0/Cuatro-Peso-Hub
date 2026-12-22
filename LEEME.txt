@@ -7,6 +7,58 @@ ni Electron. Usa el ejecutable de la carpeta principal para iniciar el Hub.
 El programa no requiere permisos de administrador y no tiene firma digital.
 Cierra la versión anterior antes de usar esta. No mezcles sus carpetas.
 
+CUATRO PESO ENLACE
+Instala el APK de Enlace en Android 8 o posterior. Conecta ambos equipos
+a la misma red privada. En la biblioteca abre Enlace, elige la red del PC
+y pulsa Generar QR. En la app del teléfono pulsa Escanear QR y compara
+los seis dígitos. Acepta en el PC solo si coinciden.
+En Enlace 1.2.0, abre Pantalla y elige 60 FPS o 30 FPS. El rendimiento
+depende del teléfono y la red. Compatible conserva JPEG y solo imagen.
+Compartir pantalla permite ver. Para usar el ratón elige Compartir con
+control, activa Enlace · Gestos del PC en Accesibilidad si Android lo
+permite, vuelve al teléfono y confirma el permiso para esta sesión.
+Usa solo equipos de confianza. El PC podrá interactuar con el teléfono.
+Clic para tocar, arrastre o rueda para deslizar y clic derecho para volver.
+Quitar control mantiene la imagen. Detener en la notificación corta ambos.
+No se transmite audio. El intercambio de archivos funciona por separado.
+Para intercambiar archivos, envíalos en un equipo y guárdalos en el otro.
+Guarda tus archivos antes de desconectar. La sesión es temporal.
+Hasta 10 GiB y 100 archivos por sesión entre Android y Windows. Cada archivo admite hasta 10 GiB.
+Guarda los archivos y quítalos con × para liberar espacio. Usa Enlace 1.2.0 en Android.
+Un archivo de 10 GiB ocupa toda la sesión. Deja espacio para las copias
+temporales en el PC y para el archivo guardado en el equipo de destino.
+
+SEGUNDO MONITOR CON SPACEDESK
+En Windows, abre Enlace → Segundo monitor · spacedesk. No necesitas
+vincular Enlace ni usar Virtual Driver Control para esta opción.
+Pulsa Instalar spacedesk y confirma el asistente de Windows. El controlador
+es opcional y su instalación requiere permisos de administrador.
+Escanea el QR con la cámara del teléfono para instalar el visor de Google Play.
+En Abrir consola comprueba Driver ON. Usa una red privada con Local Area
+Network y activa Password Protection and Encryption en Control.
+Elige tu PC en el visor. Para un cable de datos, marca USB Cable Android
+en Communication Interfaces. Desmárcalo para recuperar el USB de archivos.
+Con el visor conectado, pulsa Extender escritorio si Windows duplica la imagen.
+Ordena las pantallas en Configuración de pantalla. Para mover una ventana
+al teléfono pulsa Win + Mayús + flecha izquierda o derecha.
+Cierra el visor en Android para terminar. Desconectar Enlace no detiene el visor.
+Puedes quitar el controlador con Desinstalar en el panel de spacedesk.
+El visor se quita en Android. La transferencia por Wi-Fi sigue en Enlace.
+
+SEGUNDO MONITOR CON EL VISOR DE ENLACE
+Abre Pantalla y archivos y vincula el teléfono. Selecciona Segundo monitor.
+Elige una pantalla extendida o despliega Otra opción para usar el visor de Enlace.
+Si solo tienes una, el botón Abrir proyecto oficial lleva a Virtual
+Display Driver. Su instalación es opcional y necesita permisos de administrador.
+Agrega una pantalla virtual, pulsa Win + P y elige Extender.
+Actualiza la lista en Enlace, elige la pantalla y pulsa Compartir con Android.
+En el teléfono abre Pantalla y pulsa Ver escritorio extendido.
+Mueve una ventana con Win + Mayús + flecha izquierda o derecha.
+Pulsa Detener para terminar. El monitor virtual se retira desde su controlador.
+Para transferir archivos y usar el segundo monitor basta la edición Solo vista.
+Si usas el APK anterior, guarda tus archivos y desconecta antes de desinstalarlo.
+La firma de prueba cambió. Mantén Play Protect activo.
+
 ACTUALIZACIONES
 En Ajustes pulsa Buscar actualizaciones. Puedes activar Buscar al iniciar.
 Las versiones se publican en github.com/ElNico0/Cuatro-Peso-Hub/releases.

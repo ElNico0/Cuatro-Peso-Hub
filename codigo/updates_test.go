@@ -82,7 +82,7 @@ func TestDelta(t *testing.T) {
 			if err != nil || !newUpdater(h.dir, h.profile).view.Auto {
 				t.Fatal("preferencia", err)
 			}
-			tag := "v1.0.7"
+			tag := "v1.0.12"
 			repo := v.Repo
 			name := "Cuatro-Peso-Hub-" + tag + "-Windows-x64.zip"
 			doc := releaseIndex{Repository: repo, Version: tag[1:]}
@@ -114,12 +114,12 @@ func TestDelta(t *testing.T) {
 			r := ghRelease{Tag: tag, Assets: []ghAsset{a, i}}
 			if mode == "canal" {
 				r.Tag = "v1.0.5"
-				a.URL = strings.Replace(a.URL, "/v1.0.7/", "/v1.0.5/", 1)
-				i.Name = "Hub-indice-v1.0.7.json"
+				a.URL = strings.Replace(a.URL, "/v1.0.12/", "/v1.0.5/", 1)
+				i.Name = "Hub-indice-v1.0.12.json"
 				i.URL = "https://github.com/" + repo + "/releases/download/v1.0.5/" + i.Name
 				orphan := i
-				orphan.Name = "Hub-indice-v1.0.8.json"
-				orphan.URL = strings.Replace(i.URL, "1.0.7", "1.0.8", 1)
+				orphan.Name = "Hub-indice-v1.0.13.json"
+				orphan.URL = strings.Replace(i.URL, "1.0.12", "1.0.13", 1)
 				r.Assets = []ghAsset{orphan, a, i}
 			}
 			if _, e := r.selectAsset("otro/proyecto"); e == nil {

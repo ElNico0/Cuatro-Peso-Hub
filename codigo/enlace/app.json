@@ -1,0 +1,8 @@
+{
+ "name":"Cuatro Peso Enlace",
+ "description":"Configura un segundo monitor con spacedesk, comparte la pantalla de Android o envía archivos de hasta 10 GiB.",
+ "category":"Conectividad",
+ "icon":"app-window",
+ "entry":"hub:enlace",
+ "version":"1.3.0"
+}

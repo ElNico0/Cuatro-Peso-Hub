@@ -18,7 +18,7 @@ import (
 )
 
 // Set by the release builder. A release is pinned to its own public repository.
-var hubVersion = "1.0.6"
+var hubVersion = "1.0.11"
 var hubRepository = "ElNico0/Cuatro-Peso-Hub"
 var repoPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}$`)
 var tagPattern = regexp.MustCompile(`^v(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$`)
