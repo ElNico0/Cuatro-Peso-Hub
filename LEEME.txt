@@ -7,6 +7,48 @@ ni Electron. Usa el ejecutable de la carpeta principal para iniciar el Hub.
 El programa no requiere permisos de administrador y no tiene firma digital.
 Cierra la versión anterior antes de usar esta. No mezcles sus carpetas.
 
+BOT INTEGRADO · v1.2.2
+Abre Cuatro Peso Bot → Bot de Discord → Insertar token.
+Pega el token del bot en el Hub y pulsa Encender bot.
+Node.js, Discord, voz, FFmpeg, yt-dlp y cloudflared vienen incluidos.
+Extrae la carpeta completa en una ruta corta con permisos de escritura.
+El primer inicio prepara los componentes locales en Bot-Integrado.
+No hace falta otro ZIP ni ejecutar comandos. Discord requiere internet.
+Activa Message Content Intent en Discord para usar los comandos de texto.
+
+Recordar en mi cuenta de Windows es opcional. Para eliminar la credencial local,
+pulsa Apagar bot y Olvidar token. Al cerrar el Hub, el bot sigue en segundo plano.
+Protege el token como una contraseña. No lo publiques ni lo añadas al código.
+Si se filtra, regenera el token en Discord.
+
+Para evitar dos sesiones, usen el ID del mismo canal privado en todos los equipos.
+El bot necesita ver ese canal, enviar mensajes y leer el historial. Sin ese canal,
+acuerden quién lo enciende. El turno puede tardar hasta 100 s en liberarse tras un corte.
+El bot integrado conserva la música y Cinema. Las integraciones personales de IA,
+Riot y OneDrive no se transfieren.
+
+MODO ANTERIOR DE GRUPO · OPCIONAL
+En el equipo del bot, conserva la instalación configurada de Cinema y el bot en
+Documentos\Cuatro Peso Bot o bien en Bot-Privado junto al EXE. El bot usa su
+propio index.js. No subas esa carpeta a GitHub ni compartas el token.
+
+Para tu grupo, cierra la instancia anterior e inicia codigo\cuatro-bot\INICIAR-GRUPO.cmd.
+Se necesita Node.js y cloudflared en el equipo que sirve Cinema.
+Espera la dirección y abre Cuatro Peso Bot en el Hub. Pulsa Crear ZIP para amigos.
+Entrega ese ZIP por privado. Incluye grupo.json y los archivos verificados del Hub.
+Quien tenga la dirección puede iniciar el bot o Cinema sin invitación.
+Mantén la consola del servicio abierta. Para detenerla pulsa Ctrl+C.
+Usa un servidor independiente si quieres apagar tu PC.
+Al reiniciar el túnel temporal cambia la dirección. Envía el nuevo grupo-auto.json
+con el nombre grupo.json para que tus amigos lo pongan junto a Cuatro Peso Hub.exe.
+
+En el Hub, pulsa Encender bot o Encender Cinema. Cinema también inicia el bot
+si está apagado. Entra al canal de voz de Discord y escribe !!cine.
+Por defecto, cualquier miembro del canal puede iniciar y controlar la sala.
+Pulsa Entrar al navegador en la tarjeta de Discord. El pase de la película es personal.
+Sin dirección de grupo se usa el bot instalado en este PC. El bot sigue en segundo plano
+al cerrar el Hub. Para detenerlo, vuelve a Cuatro Peso Bot y pulsa Apagar bot.
+
 CUATRO PESO ENLACE
 Instala el APK de Enlace en Android 8 o posterior. Conecta ambos equipos
 a la misma red privada. En la biblioteca abre Enlace, elige la red del PC
@@ -123,7 +165,7 @@ Guarda tus resultados antes de cerrar. Usa Ctrl+K para buscar en la biblioteca.
 • Diálogos de Terraria crea PNG transparentes con alineación y altura ajustables.
 • Subtoma divide guiones en subtítulos y conserva el último borrador local.
 
-Las seis herramientas están compiladas en el Hub. Electron presenta las
+Las herramientas están compiladas en el Hub. Electron presenta las
 vistas en la ventana de Windows. Una conexión de bucle local en 127.0.0.1
 solo dura mientras el Hub está activo. Los auxiliares multimedia trabajan en
 segundo plano. Los accesos externos que agregues tú se abren con Windows.
@@ -133,3 +175,23 @@ El aviso de Melodia conserva su preferencia en %APPDATA%\Melodia Cuatro Peso.
 Las carpetas de versiones antiguas permanecen independientes.
 
 Código y compilación en codigo\README.md. Fotos de Unsplash en codigo\licencias\Fotos.txt.
+
+NOVEDADES 1.2.0
+En Biblioteca abre Cuatro Peso Bot y usa el selector Bot de Discord / Cinema.
+Cambiar de vista conserva la reproducción y las conversiones. El PC servidor
+administra el bot, la cola, los comandos, los avisos y la actualización de yt-dlp.
+En Cinema elige Automático y Rápida para preparar el video desde el Hub.
+Puedes usar AMD AMF, NVIDIA NVENC o CPU. También puedes arrastrar un video
+a codigo/cinema/PREPARAR-AMD.cmd o PREPARAR-NVIDIA.cmd para varias calidades.
+Al terminar, elige el video en la sala de Discord. El enlace del túnel es
+la dirección del servicio. El pase para ver la película se obtiene en Discord.
+Conserva los archivos .cp14.json y .cp-panel.json en el equipo privado.
+
+Usa una misma dirección de grupo para evitar iniciar varias copias.
+Si la URL tiene lista, solo el solicitante puede elegir una canción o la lista.
+La pregunta vence en 60 segundos y se cancela sin agregar canciones.
+En Cinema puedes administrar anfitriones y reservarles los controles.
+OneDrive es opcional. Usa rclone.exe en cine o en el PATH y autoriza en Microsoft.
+Sincronizar consulta tu catálogo. Las subidas se confirman por separado.
+Para actualizar apaga el bot y espera a que terminen las conversiones y subidas.
+Cierra el Hub y el servicio de grupo. El gestor local inactivo termina en 30 s.

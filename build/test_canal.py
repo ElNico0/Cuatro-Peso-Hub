@@ -10,6 +10,10 @@ class TestChannel(unittest.TestCase):
         self.assertEqual(plan(config,[release]),('v1.0.5','v1.0.6'))
         release['assets'].append({'name':'Cuatro-Peso-Hub-v1.0.6-Windows-x64.zip'})
         self.assertEqual(plan(config,[release]),('v1.0.5','v1.0.7'))
+        fresh=dict(config,versionMinima='v1.0.12')
+        self.assertEqual(plan(fresh,[release]),('v1.0.5','v1.0.12'))
+        self.assertEqual(plan(fresh,[]),('v1.0.12','v1.0.12'))
+        self.assertEqual(plan(fresh,[release,dict(tag_name='v1.0.12',assets=[])]),('v1.0.5','v1.0.13'))
         release['immutable']=True
         self.assertEqual(plan(config,[release]),('v1.0.7','v1.0.7'))
         release['immutable']=False

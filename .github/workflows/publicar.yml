@@ -24,6 +24,15 @@ jobs:
       - name: Probar el catálogo y la actualización en Windows
         working-directory: codigo
         run: go test -buildvcs=false -mod=vendor ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Probar componentes nativos del bot sin conectar a Discord
+        working-directory: build/bot
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --omit=optional
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\node_modules\node-win-x64\bin\node.exe verificar.cjs
   release:
     needs: windows
     if: github.ref == 'refs/heads/main'
@@ -50,6 +59,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          node build/bot-grupo.cjs
+          node build/panel.cjs
+          node build/pruebas120.cjs
+          node build/turno.cjs
           python3 build/test_canal.py
           python3 build/canal.py plan
       - name: Probar, compilar y verificar el ZIP

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Cuatro Peso Cinema</title>
+  <link rel="stylesheet" href="./cine.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./logo.webp" width="40" height="40" alt="">
+      <b>Cuatro Peso <em>Cinema</em></b></div>
+    <span id="connect" class="badge">Conectando…</span>
+  </header>
+  <main>
+    <div class="left">
+      <section id="screen" aria-label="Reproductor de la sala">
+        <video id="movie" playsinline preload="metadata" controlslist="nodownload noremoteplayback"></video>
+        <div id="empty">
+          <div class="ticket" data-icon="film"></div>
+          <h1 id="headline">Entrando al cine</h1>
+          <p id="hint">Comprobando tu pase de Discord…</p>
+          <button class="primary" id="pick" hidden>Elegir película</button>
+        </div>
+        <div id="floating" hidden>
+          <span data-icon="pip" aria-hidden="true"></span>
+          <strong>La película está en la ventana flotante</strong>
+          <button id="returnVideo">Volver a esta pestaña</button>
+        </div>
+        <button id="unlock" class="primary" hidden>Activar reproducción</button>
+        <div class="controls" id="controls" hidden>
+          <input id="seek" aria-label="Posición de la película" type="range" min="0" max="100" step=".1" value="0">
+          <div class="row">
+            <button id="play" data-icon="play" title="Reproducir" aria-label="Reproducir"></button>
+            <button id="next" data-icon="next" title="Siguiente película" aria-label="Siguiente película"></button>
+            <span id="clock">00:00 / 00:00</span>
+            <div class="spacer"></div>
+            <button id="mute" title="Silenciar" data-icon="volume" aria-label="Silenciar"></button>
+            <input type="range" id="volume" title="Volumen local" aria-label="Volumen local" min="0" max="1" step=".01" value=".8">
+            <select id="quality" aria-label="Calidad de video"><option value="-1">Auto</option></select>
+            <button id="pip" data-icon="pip" aria-pressed="false" title="Ventana flotante" aria-label="Ventana flotante"></button>
+            <button id="full" data-icon="full" title="Pantalla completa" aria-label="Pantalla completa"></button>
+          </div>
+        </div>
+      </section>
+      <div class="details"><div><div class="kicker" id="mode">SALA PRIVADA</div>
+      <h2 id="title">Cuatro Peso Cinema</h2><p id="owner">Reproducción sincronizada</p></div>
+      <button id="resync" hidden>Sincronizar</button></div>
+    </div>
+    <aside>
+      <nav>
+        <button class="chosen" id="queueTab">Cola <span>0</span></button>
+        <button id="viewerTab">En sala <span>0</span></button>
+      </nav>
+      <div id="items"></div>
+      <button class="primary" id="browse" hidden>＋ Agregar película</button>
+    </aside>
+  </main>
+  <dialog id="catalog">
+    <div class="row"><h2>Mis películas</h2><div class="spacer"></div><button id="dismiss" aria-label="Cerrar">✕</button></div>
+    <p>«Ver ahora» cambia la película para toda la sala. Usa + para dejarla en la cola.</p>
+    <input type="search" id="search" placeholder="Buscar por título" aria-label="Buscar por título">
+    <div id="library"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <input type="file" id="files" accept="video/*" multiple hidden>
+  <script src="./vendor.js"></script>
+  <script src="./app.js"></script>
+</body></html>

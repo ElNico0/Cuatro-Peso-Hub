@@ -22,9 +22,11 @@ def plan(config,releases):
             if m:
                 try: used.append(version(m[1]))
                 except ValueError: pass
-    if not current and max(used,default=(-1,))<start:return base,base
+    minimum=version(config.get('versionMinima',base))
+    if not current and max(used,default=(-1,))<start and minimum<=start:return base,base
     x,y,z=max([start]+used)
-    target=f'v{x}.{y}.{z+1}'
+    x,y,z=max(minimum,(x,y,z+1))
+    target=f'v{x}.{y}.{z}'
     version(target)
     reuse=config.get('reutilizarRelease') and current and not current.get('immutable') and len(current['assets'])<950
     if reuse and not {'Hub-indice.json',f'Cuatro-Peso-Hub-{base}-Windows-x64.zip'}.issubset({a['name'] for a in current['assets']}):

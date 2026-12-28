@@ -1,6 +1,6 @@
 # Cuatro Peso Hub
 
-Biblioteca de escritorio para Windows 10 y 11 de 64 bits. Incluye Melodia, Pixora, Diálogos de Terraria, Subtoma, Remova, Vocalia y Enlace en una sola ventana. Puedes mover pestañas, guardar favoritos y añadir accesos locales.
+Biblioteca de escritorio para Windows 10 y 11 de 64 bits. Incluye Melodia, Pixora, Diálogos de Terraria, Subtoma, Remova, Vocalia, Enlace y Cuatro Peso Bot en una sola ventana. Puedes mover pestañas, guardar favoritos y añadir accesos locales.
 
 ## Usar el Hub
 
@@ -16,9 +16,84 @@ A partir de la v1.0.2 el actualizador descarga un índice pequeño, compara cada
 
 Las actualizaciones no conservan respaldos. Los archivos que cambian se mueven temporalmente durante la instalación y se retiran al terminar. Los proyectos adicionales de `apps`, los modelos y el perfil se guardan por separado. Las versiones anteriores a 1.0.2 siguen usando su antiguo actualizador hasta la primera migración.
 
+## Cuatro Peso Bot y Cinema
+
+En Biblioteca abre **Cuatro Peso Bot**. Usa el selector central **Bot de Discord** | **Cinema** para cambiar de vista en la misma pestaña. El cambio conserva la sesión de audio, las conversiones y los ajustes en edición. Buscar Cinema también lleva a este módulo. Los botones **Encender bot** y **Encender Cinema** funcionan por separado. Si inicias Cinema con el bot apagado, se inician los dos. Al activar Cinema se conserva la sesión de audio. El acceso desde el Hub ya no requiere invitaciones, roles de anfitrión ni códigos temporales.
+
+### Bot integrado en la v1.2.2
+
+1. En Windows 10 u 11 x64 extrae todo el ZIP en una carpeta local con permiso de escritura, por ejemplo `C:\CP`. Abre **Cuatro Peso Hub.exe → Cuatro Peso Bot → Bot de Discord**.
+2. Pulsa **Insertar token**, pega el token del bot de Discord y pulsa **Encender bot**. También puedes pulsar directamente **Encender bot** para abrir el formulario. El bot tiene que estar invitado al servidor con permisos de texto y voz. Activa Message Content Intent en la aplicación de Discord para leer los comandos con prefijo.
+3. La casilla **Recordar en mi cuenta de Windows** es opcional y empieza desactivada. Windows protege el dato mediante DPAPI en el perfil de usuario y lo asocia a esta ruta del Hub. Sin marcarla, la credencial se mantiene en memoria mientras dure la sesión. Cerrar el Hub mantiene el bot en segundo plano. Pulsa **Apagar bot** y **Olvidar token** para borrar la activación local. Cambiar el token en Discord invalida las copias anteriores.
+4. Si hay varios anfitriones, abran **Evitar dos sesiones a la vez** e indiquen el mismo ID de un canal de texto privado y vacío. El bot requiere ver el canal, leer el historial y enviar mensajes. La comprobación es cooperativa. Si se interrumpe la conexión, el aviso puede tardar 100 segundos en caducar. Sin canal, o si otro cliente no participa, acuerden manualmente quién lo enciende.
+
+El ZIP es el mismo para todos. Incluye Node.js 24.24.0 x64, discord.js, voz, DAVE, Opus, FFmpeg, yt-dlp, HLS y cloudflared. El primer inicio prepara las dependencias desde los archivos del Hub sin usar npm ni descargar paquetes. Se necesita internet para Discord. El catálogo y los ajustes locales del modo integrado se conservan en Bot-Integrado. El bot integrado no carga claves personales de Riot ni IA. OneDrive sigue siendo opcional y requiere su propia autorización y rclone.
+
+El token tiene los permisos del bot. Discord recomienda mantenerlo privado. Nunca lo incluyas en el código, en un ZIP ni en GitHub. Si alguien necesita encenderlo sin conocerlo, conserva el servicio de grupo en un equipo de confianza. La distribución pública no contiene credenciales.
+
+### Compatibilidad con el servicio anterior
+
+Si el Hub detecta un bot local anterior ya preparado, puedes seguir usándolo. Para pasar al integrado detén el anterior y pulsa **Insertar token**. Si utilizabas el modo de grupo remoto, cierra ese servicio y usa la distribución limpia sin grupo.json externo ni grupo-auto.json. Los pasos siguientes solo corresponden al servicio anterior.
+
+### Preparación única en el equipo que ejecuta el bot
+
+1. Usa la instalación privada de Cuatro Peso Bot con Cinema que ya funciona en Documentos\Cuatro Peso Bot. También se admite una instalación completa en Bot-Privado junto al ejecutable. El servidor conserva su index.js configurado, dependencias, Node.js, archivos de Cinema, catálogo y acceso a OneDrive si lo usa. Cierra el bot y el túnel anteriores. Evita iniciar dos copias del mismo bot.
+2. Ejecuta **codigo\cuatro-bot\INICIAR-GRUPO.cmd**. Con el túnel rápido se necesita cloudflared en el equipo servidor. Espera hasta que aparezca la dirección. El proceso escribe grupo-auto.json en la raíz del Hub.
+3. Abre el Hub de ese equipo y pulsa **Cuatro Peso Bot → Crear ZIP para amigos**. El ZIP aparece junto a Cuatro Peso Hub.exe. Incluye la dirección del grupo en grupo.json y los archivos de la versión publicada comprobados por SHA-256. No copies manualmente todo tu directorio personal.
+4. Comparte ese ZIP por privado. Tus amigos lo extraen y pulsan cualquiera de los dos botones. No necesitan instalar Node, Cloudflare ni acceder a tu cuenta. Pueden cerrar su Hub sin detener al grupo. Quien conozca la dirección puede consultar el estado e iniciar los servicios. La interfaz remota no admite apagado ni comandos arbitrarios.
+5. El servicio tiene que permanecer conectado, incluso con el bot apagado. El Hub del servidor puede cerrarse. Ctrl+C en la consola del servicio detiene los procesos. Si se reinicia un túnel temporal, cambia la dirección. Puedes enviar la nueva dirección en un archivo grupo.json junto al EXE sin volver a distribuir el programa. Copia para ello grupo-auto.json con el nombre grupo.json.
+
+### Dirección permanente y uso fuera de tu PC
+
+Para que funcione con tu PC apagado, ejecuta el servicio y la instalación privada en otro equipo o servidor que permanezca en línea. En la terminal del servidor define CP_GROUP_URL con el origen HTTPS fijo sin rutas y dirige ese dominio con un proxy HTTPS al puerto local 3820 (o PORT). Por defecto escucha en 127.0.0.1. CP_BIND permite elegir otra interfaz del entorno de despliegue. En ese modo no se crea un túnel temporal. Desde la carpeta privada del bot también puedes ejecutar Node.js con la ruta absoluta de codigo/cuatro-bot/servidor/gestion.cjs y el argumento --grupo. El servidor necesita acceso a sus propios archivos audiovisuales.
+
+La configuración local grupo.json junto al ejecutable se conserva al actualizar. Para distribuir la misma dirección fija desde el código fuente configura el campo url de codigo/cuatro-bot/grupo.json antes de compilar. Si publicas ese archivo en GitHub, cualquiera que tenga acceso podrá encender el bot. No incluyas claves en esa dirección.
+
+### Ver películas y uso local
+
+Con Cinema activo y los controles abiertos, cualquier miembro del canal de voz de un servidor donde esté el bot puede enviar **!!cine** y controlar la sala. El botón **Entrar al navegador** entrega el acceso personal a la película. La comprobación del canal se mantiene para evitar que la dirección del servicio exponga el catálogo directamente. Usa el bot en servidores de confianza.
+
+Sin dirección de grupo, el Hub utiliza la instalación privada de este PC. Volver mantiene el bot local activo. Puedes apagar Cinema por separado. Al cerrar la pestaña o el Hub se mantienen la sesión y la preparación. Vuelve a Cuatro Peso Bot y pulsa Apagar bot para detenerlo.
+
+### Cambios de la versión 1.2.0
+
+**Inicio compartido.** Todos deben usar la misma dirección de grupo. Si varios miembros pulsan Encender a la vez, el servicio inicia una sola instancia y confirma el estado. Las copias independientes del bot en otros equipos no se coordinan. El PC servidor debe permanecer encendido con conexión. No distribuyas la carpeta privada.
+
+**Segundo plano.** Al volver al Hub se recupera la sesión activa desde el gestor de este equipo. No se inicia automáticamente con Windows. Para actualizar, pulsa Apagar bot, espera a que terminen las tareas de Cinema y cierra el Hub. Si usas INICIAR-GRUPO.cmd, detén también esa consola con Ctrl+C. El gestor local desocupado se cierra tras unos 30 segundos sin consultas. El puerto 3818 se reserva en 127.0.0.1 para el panel local, sin acceso a través de Cloudflare.
+
+**Listas.** Con el bot del Hub, envía al canal de Discord un comando p o play con el prefijo configurado y un enlace con el parámetro list. Solo quien lo envió puede responder en 60 segundos. Elegir una canción conserva el video seleccionado, aunque esté en medio de la lista. Si la URL solo identifica una lista, se intenta seleccionar la primera pista disponible. Elegir la lista completa conserva el procesamiento habitual del bot. Al vencer el plazo se cancela el pedido. Las colas anteriores no se modifican.
+
+**Anfitriones.** Abre Cinema con el bot conectado, elige un servidor y pega el ID de un miembro. El Hub comprueba su pertenencia. El control permanece abierto por defecto. Activa Solo anfitriones si quieres reservar la apertura y el control de la sala. Los espectadores siguen entrando desde Discord. Si el último anfitrión deja la sala en modo restringido, se cierra la sesión. Los ID fijos de config.local.json se conservan. Los cambios por servidor quedan en la carpeta cine del bot.
+
+**OneDrive opcional.** Reutiliza rclone y la cuenta configurada en este PC. Si falta rclone, coloca rclone.exe en la carpeta cine de la instalación privada o instala Rclone.Rclone con WinGet. Pulsa Conectar OneDrive y autoriza la cuenta en Microsoft. Solicita lectura y escritura de archivos y acceso sin conexión. No compartas el perfil privado de rclone. Sincronizar actualiza la lista de videos preparados en la carpeta Cuatro Peso Cinema y consulta el espacio. Para enviar una película, usa Subir a OneDrive en el catálogo local y confirma. La copia local permanece. El panel no sube automáticamente otros archivos de OneDrive o del PC.
+
+### Panel del anfitrión
+
+Actualiza también el equipo servidor. Detén la consola anterior con Ctrl+C antes de aplicar el parche y vuelve a ejecutar INICIAR-GRUPO.cmd. En el mismo PC el Hub encuentra la sesión privada del servicio. Los botones de apagado, reinicio, reproducción, preparación y edición de ajustes solo aparecen en ese equipo. Reiniciar el bot corta el audio y las salas actuales. En modo local, Cinema puede preparar archivos con el bot apagado. La sala de Discord necesita el bot activo.
+
+- El indicador de CPU mide el proceso Node del bot como fracción de la capacidad de la CPU y RAM muestra su memoria residente. FFmpeg y el túnel son procesos aparte. La consola muestra eventos filtrados y los avisos aparecen en el panel abierto.
+- El reproductor usa la cola del index.js CommonJS de Cuatro Peso con servers y control. Añade canciones desde Discord. Selecciona el servidor, pausa, reanuda, salta o detén la reproducción. La vista muestra las primeras 100 pistas de cada una de hasta 12 colas activas. Detener también vacía la cola.
+- El prefijo inicial es !!. Guarda para cambiar el prefijo y activar o desactivar comandos de texto y botones compatibles. Los módulos filtran esos comandos, sin desinstalar paquetes ni eliminar sesiones. Las ayudas antiguas de Discord pueden seguir mostrando !!. Los cambios persisten en .cp-panel.json en la carpeta privada. Evita copiar .cp14.json, que contiene la clave temporal de administración.
+- Al arrancar, si está habilitado, el gestor comprueba el ejecutable de yt-dlp del bot con -U una vez cada 24 horas después de la última revisión correcta. También admite actualización manual. No modifica Melodia.
+
+### Preparar un video desde Cinema
+
+1. Pulsa **Añadir video** en el PC del bot y elige un archivo local. Para empezar cuanto antes usa **Automático** y **Rápida**. El modo adaptativo convierte en una pasada a 480p, 720p y 1080p según el tamaño original. Hay perfiles individuales de 720p y hasta 4K. El destino es H.264 a 30 fps con la primera pista de audio en AAC estéreo cuando existe. No incluye subtítulos externos.
+2. El programa comprueba los codificadores. Para AMD usa AMF, intenta VPP en GPU y después D3D11VA o decodificación convencional. Para NVIDIA usa NVENC y prueba CUDA para decodificar y escalar. Automático intenta AMD, NVIDIA y finalmente x264 en CPU. Una selección manual de GPU informa del fallo si el codificador no funciona. Mantén actualizado el controlador de video. No se instalan SDK adicionales. El porcentaje de GPU depende del códec y del motor de video.
+3. Sigue el progreso y la velocidad en Cinema. Puedes cancelar antes de terminar. Solo los videos completos aparecen en cine/catalogo dentro del bot privado. La preparación se hace de uno en uno. Comprueba el espacio de disco y deja el servicio activo. El catálogo del panel muestra hasta 500 entradas locales. Los videos disponibles se eligen en la sala desde la tarjeta de Discord.
+4. También puedes arrastrar un archivo a codigo/cinema/PREPARAR-AMD.cmd, PREPARAR-NVIDIA.cmd, PREPARAR-AUTO.cmd o PREPARAR-CPU.cmd. Usan el mismo motor en modo adaptativo. La consola de cada CMD muestra su progreso.
+
+El enlace de Cloudflare es la dirección del servicio. El acceso personal a cada sala continúa en Discord. El panel muestra salas activas, espectadores, posición y elementos pendientes. El ancho de banda de subida y del túnel afecta a la reproducción.
+
+### Publicar esta versión
+
+Sube el contenido del ZIP de fuentes a la raíz del repositorio, incluida la carpeta .github. El flujo de main genera el ZIP de Windows y su índice. Con la publicación base v1.0.5 disponible reutiliza esa publicación y elige como mínimo v1.2.2, o la siguiente versión libre si ya está ocupada. Para publicación manual adjunta el ZIP completo y luego el JSON de la misma compilación. Elige un solo método. El parche manual se extrae sobre la v1.2.1 con el Hub y el servicio de grupo cerrados.
+
+No subas tu carpeta de Documentos, index.js del bot, invitaciones, archivos de configuración local, tokens ni credenciales de OneDrive.
+
 ## Cuatro Peso Enlace
 
-Usa el Hub v1.0.11 y [Enlace 1.2.0 para Android](android/README.md) en una misma red privada. El PC puede estar conectado por Ethernet al router del teléfono. No hace falta activar depuración USB ni tener una cuenta.
+Usa el Hub v1.2.2 y [Enlace 1.2.0 para Android](android/README.md) en una misma red privada. El PC puede estar conectado por Ethernet al router del teléfono. No hace falta activar depuración USB ni tener una cuenta.
 
 1. En la Biblioteca abre **Cuatro Peso Enlace**. Selecciona la conexión del PC y pulsa **Generar QR**. Si Windows pide autorización, concede acceso solo en tu red privada.
 2. Abre Enlace en Android y toca **Escanear QR**. El código dura tres minutos y se usa una sola vez. Compara los seis dígitos en ambos equipos antes de pulsar **Aceptar teléfono**.
@@ -131,9 +206,9 @@ Un push a `main` activa [Publicar Cuatro Peso Hub](https://github.com/ElNico0/Cu
 
 La primera ejecución crea automáticamente la etiqueta y el Release de arranque `v1.0.5` definidos en `publicacion.json`. Los Hub anteriores necesitan ese paso para migrar. Si ya hay versiones posteriores disponibles, después de instalar la base vuelve a buscar actualizaciones.
 
-En los siguientes pushes basta con cambiar el código. Actions asigna el siguiente número disponible, compila y sube al mismo Release el ZIP de Windows y después su índice, por ejemplo `Hub-indice-v1.0.11.json`. El actualizador busca la pareja válida con la versión más alta. Los archivos originales de arranque, incluido `Hub-indice.json`, se conservan. No sustituyas un ZIP por otro de una compilación distinta.
+En los siguientes pushes basta con cambiar el código. Actions asigna el siguiente número disponible, compila y sube al mismo Release el ZIP de Windows y después su índice, por ejemplo `Hub-indice-v1.2.2.json`. El actualizador busca la pareja válida con la versión más alta. Los archivos originales de arranque, incluido `Hub-indice.json`, se conservan. No sustituyas un ZIP por otro de una compilación distinta.
 
-El APK de Android se compila y distribuye por separado. Para publicar manualmente la v1.0.11 en el Release base v1.0.5 adjunta el ZIP completo de Windows y al final el índice versionado de la misma compilación. Distribuye Enlace 1.2.0 por separado. El parche manual sirve para copiar los cambios en una instalación local v1.0.10 con el Hub cerrado. Si usas Actions, deja que genere la pareja de Windows y sube solo el APK como recurso adicional.
+El APK de Android se compila y distribuye por separado. Para publicar manualmente la v1.2.2 en el Release base v1.0.5 adjunta el ZIP completo de Windows y al final el índice versionado de la misma compilación. Distribuye Enlace 1.2.0 por separado. El parche manual sirve para copiar los cambios en una instalación local v1.2.1 con el Hub y el servicio de grupo cerrados. Si usas Actions, deja que genere la pareja de Windows y sube solo el APK como recurso adicional.
 
 El código actual está en main. Los enlaces de código fuente creados por GitHub en el Release base corresponden al commit de la etiqueta inicial. Los archivos de versiones sucesivas se acumulan en el Release. Si se activa la inmutabilidad, si se alcanzan 950 archivos o si se desactiva `reutilizarRelease`, el flujo publica una nueva etiqueta automáticamente. El actualizador consulta únicamente publicaciones públicas estables. Para comenzar otro canal elige en `etiquetaBase` un número mayor que todos los publicados.
 
@@ -148,7 +223,7 @@ npm ci --prefix build --ignore-scripts
 python build/package.py
 ```
 
-El ZIP se crea en `dist`. El empaquetador valida los hashes de Electron, FFmpeg, Deno y yt-dlp. Los archivos descargados se reutilizan desde `.cache`. Puedes configurar `HUB_REPO` y `HUB_VERSION` antes de compilar. La compilación de GitHub emplea el repositorio del flujo. Para trabajar en el código consulta [la guía técnica](codigo/README.md).
+El ZIP se crea en `dist`. El empaquetado ejecuta npm ci con el archivo de bloqueo de build/bot, sin scripts de terceros y con paquetes x64 de Windows. El constructor compara Node.js y cloudflared con las sumas fijadas en build/runtime.py. El empaquetador valida los hashes de Electron, FFmpeg, Deno y yt-dlp. Los archivos descargados se reutilizan desde `.cache`. Puedes configurar `HUB_REPO` y `HUB_VERSION` antes de compilar. La compilación de GitHub emplea el repositorio del flujo. Para trabajar en el código consulta [la guía técnica](codigo/README.md).
 
 ## Licencias
 

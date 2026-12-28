@@ -47,6 +47,7 @@ type State struct {
 }
 type Hub struct {
 	link bridge
+	bot  botPanel
 	State
 	dir, profile string
 	updates      *updater
@@ -85,7 +86,7 @@ func within(dir, name string) bool {
 func (h *Hub) readApp(id string) (App, error) {
 	a := App{ID: id}
 	dir := filepath.Join(h.dir, "apps", id)
-	if id == "remova" || id == "vocalia" || id == "enlace" {
+	if id == "cinema" || id == "cuatro-bot" || id == "remova" || id == "vocalia" || id == "enlace" {
 		dir = filepath.Join(h.dir, "codigo", id)
 	}
 	if !slug.MatchString(id) || !within(dir, "app.json") {
@@ -147,6 +148,8 @@ func priority(id string) string {
 		return "1"
 	case "dialogos":
 		return "2"
+	case "cuatro-bot":
+		return "7"
 	case "enlace":
 		return "6"
 	case "vocalia":
@@ -171,7 +174,7 @@ func (h *Hub) scan() error {
 		if !f.IsDir() || strings.HasPrefix(f.Name(), ".") {
 			continue
 		}
-		if f.Name() != "remova" && f.Name() != "vocalia" && f.Name() != "enlace" {
+		if f.Name() != "cinema" && f.Name() != "cuatro-bot" && f.Name() != "remova" && f.Name() != "vocalia" && f.Name() != "enlace" {
 			ids = append(ids, f.Name())
 		}
 	}
@@ -184,6 +187,18 @@ func (h *Hub) scan() error {
 	if _, err := os.Stat(filepath.Join(h.dir, "codigo", "enlace", "app.json")); err == nil {
 		ids = append(ids, "enlace")
 	}
+	if _, err := os.Stat(filepath.Join(h.dir, "codigo", "cuatro-bot", "app.json")); err == nil {
+		ids = append(ids, "cuatro-bot")
+	}
+	// Cinema moved into the Bot panel in 1.0.15. Keep existing shortcuts.
+	if h.Favorites["cinema"] {
+		h.Favorites["cuatro-bot"] = true
+	}
+	if h.Recent["cinema"] > h.Recent["cuatro-bot"] {
+		h.Recent["cuatro-bot"] = h.Recent["cinema"]
+	}
+	delete(h.Favorites, "cinema")
+	delete(h.Recent, "cinema")
 	for _, id := range ids {
 		a, err := h.readApp(id)
 		if err != nil {
@@ -316,7 +331,7 @@ func (h *Hub) apply(q Request) error {
 		}
 		h.Recent[q.ID] = time.Now().UnixMilli()
 	case "folder":
-		if q.ID == "remova" || q.ID == "vocalia" || q.ID == "enlace" {
+		if q.ID == "cinema" || q.ID == "cuatro-bot" || q.ID == "remova" || q.ID == "vocalia" || q.ID == "enlace" {
 			return openLocal(filepath.Join(h.dir, "codigo", q.ID))
 		}
 		if app != nil && app.Internal {

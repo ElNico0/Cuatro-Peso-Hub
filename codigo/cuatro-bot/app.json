@@ -1,0 +1,8 @@
+{
+  "name": "Cuatro Peso Bot",
+  "description": "Inicia el bot con tu token y controla la cola de música. Cambia a Cuatro Peso Cinema para preparar videos y compartir la sala.",
+  "entry": "hub:cuatro-bot",
+  "category": "Multimedia",
+  "version": "1.7.0",
+  "icon": "audio-lines"
+}

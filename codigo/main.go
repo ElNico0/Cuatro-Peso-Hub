@@ -17,7 +17,23 @@ import (
 	"time"
 )
 
-//go:embed enlace/* vocalia/* remova/* ui/* plantilla/* modules/*.inc
+//go:embed cuatro-bot/index.html cuatro-bot/panel.js cuatro-bot/panel.css enlace/* vocalia/* remova/* ui/* plantilla/* modules/*.inc
+//go:embed cuatro-bot/servidor/archivos/.gitignore
+//go:embed cuatro-bot/servidor/archivos/actualizar.cjs
+//go:embed cuatro-bot/servidor/archivos/audio.cjs
+//go:embed cuatro-bot/servidor/archivos/central.cjs
+//go:embed cuatro-bot/servidor/archivos/gestionar.cjs
+//go:embed cuatro-bot/servidor/archivos/iniciar.cjs
+//go:embed cuatro-bot/servidor/archivos/nube.cjs
+//go:embed cuatro-bot/servidor/archivos/pruebas.cjs
+//go:embed cuatro-bot/servidor/archivos/sala.cjs
+//go:embed cuatro-bot/servidor/archivos/servidor.cjs
+//go:embed cuatro-bot/servidor/archivos/web/app.js
+//go:embed cuatro-bot/servidor/archivos/web/cine.css
+//go:embed cuatro-bot/servidor/archivos/web/index.html
+//go:embed cuatro-bot/servidor/archivos/web/inter.woff2
+//go:embed cuatro-bot/servidor/archivos/web/logo.webp
+//go:embed cuatro-bot/servidor/parche-audio.cjs
 var assets embed.FS
 
 func handler(h *Hub, host, prefix string) http.Handler {
@@ -126,6 +142,7 @@ func run() error {
 	go server.Serve(ln)
 	e = show("http://" + host + start)
 	server.Close()
+	h.bot.shutdown()
 	h.link.close("")
 	h.ai.shutdown()
 	h.vocal.shutdown()

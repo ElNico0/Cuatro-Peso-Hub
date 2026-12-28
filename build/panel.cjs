@@ -1,0 +1,36 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {EventEmitter}=require('node:events')
+const {create}=require('../codigo/cuatro-bot/servidor/controles.cjs')
+const client=new EventEmitter()
+let state,content,last
+const panel=create(m=>{if(m.stats)state=m.stats;last=m})
+panel.bind(client)
+client.on('messageCreate',m=>{content=m.content})
+function text(s){content='';client.emit('messageCreate',{content:s,author:{bot:false}});return content}
+assert.equal(text('!!queue'),'!!queue')
+panel.receive({event:'cfg',cfg:{prefix:'?',music:false,ia:false}})
+assert.equal(text('!!cine'),'')
+assert.equal(text('?cine'),'!!cine')
+assert.equal(text('?play abc'),'')
+assert.equal(text('?ia abc'),'')
+assert.equal(text('?img abc'),'!!img abc')
+const s={queue:[{title:'uno'},{title:'dos'}],current:{title:'Prueba',resource:{playbackDuration:25800}},player:{state:{status:'playing'}}}
+panel.attach(new Map([['a',s]]),(q,a)=>{assert.equal(a,'pause');q.player.state.status='paused'})
+panel.watch({rooms:new Map([['r',{title:'Test',viewers:new Map(),position:()=>5,queue:[],started:null}]])})
+panel.tick()
+assert.equal(state.players[0].elapsed,25)
+assert.equal(state.rooms[0].position,5)
+assert.ok(state.ram>0)
+const command={guild:'a',event:'player',current:state.players[0].key}
+panel.receive({...command,action:'up',key:state.players[0].queue[1].key})
+assert.equal(s.queue[0].title,'dos')
+panel.receive({...command,action:'remove',key:state.players[0].queue[1].key})
+assert.equal(s.queue.length,1)
+panel.receive({...command,action:'pause'})
+assert.equal(state.players[0].status,'paused')
+s.current={title:'Nueva'}
+panel.receive({...command,action:'clear'})
+assert.equal(last.event,'problem')
+assert.equal(s.queue.length,1)
+console.log('Filtros, prefijo, métricas, salas, pausa y cola verificados.')

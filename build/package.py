@@ -4,7 +4,7 @@ from pathlib import Path
 from indexer import digest,make_index
 root = Path(__file__).resolve().parents[1]
 os.chdir(root)
-version = os.getenv('HUB_VERSION','1.0.11')
+version = os.getenv('HUB_VERSION','1.2.2')
 repo = os.getenv('HUB_REPO','ElNico0/Cuatro-Peso-Hub')
 if not re.fullmatch(r'\d+\.\d+\.\d+',version) or max(map(int,version.split('.'))) > 65535:
     raise ValueError('Versión no válida')
@@ -28,6 +28,18 @@ def brand(src,dst,stamp=version):
 def run(*args,**options):
     subprocess.run(args,cwd='codigo',check=True,**options)
 
+# Do not ship a developer's local Discord installation or credentials.
+bot = root/'codigo/cuatro-bot'
+approved = {'servidor/cliente-portatil.cjs','servidor/tunel-portatil.cjs','servidor/turno.cjs','servidor/listas.cjs','servidor/drive.cjs','servidor/monitor.cjs','servidor/controles.cjs','grupo.json','INICIAR-GRUPO.cmd','servidor/gestion.cjs','servidor/arranque.cjs','Inter.txt','app.json','cover.png','index.html','panel.css','panel.js'}
+approved.update(line.split('cuatro-bot/',1)[1] for line in (root/'codigo/main.go').read_text(encoding='utf8').splitlines() if line.startswith('//go:embed cuatro-bot/servidor/'))
+for file in bot.rglob('*'):
+    if file.is_symlink() or (file.is_file() and file.relative_to(bot).as_posix() not in approved):
+        raise ValueError('Revisa el archivo adicional del bot antes de publicar '+file.name)
+group=json.loads((bot/'grupo.json').read_bytes())
+if set(group)!={'url'} or not re.fullmatch(r'(?:https://[A-Za-z0-9.-]+)?',group['url']):
+    raise ValueError('El archivo grupo.json solo admite el origen HTTPS público sin rutas ni claves.')
+if (root/'apps/cuatro-bot').exists():
+    raise ValueError('Usa el código fuente limpio sin el complemento anterior en apps/cuatro-bot.')
 run('go','test','-mod=vendor','-buildvcs=false','./...')
 electron = get('electron.zip','995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3',
     'https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip')
@@ -53,6 +65,8 @@ with tempfile.TemporaryDirectory(dir=dist) as d:
                 [member]=[n for n in z.namelist() if Path(n).name==f]
                 with z.open(member) as src,(media/f).open('wb') as dst:
                     shutil.copyfileobj(src,dst)
+    from runtime import runtime
+    runtime(app,get)
     motor=app/'motor'
     with zipfile.ZipFile(electron) as z:
         for n in z.namelist():

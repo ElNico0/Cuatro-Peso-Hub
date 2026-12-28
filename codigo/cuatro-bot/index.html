@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuatro Peso Bot</title><link rel="stylesheet" href="panel.css"><script defer src="panel.js"></script></head>
+<body>
+<header><button id="back">← Volver</button><strong id="brand">Cuatro Peso</strong><span class="grow"></span><span id="chip">Conectando…</span></header>
+<main>
+<nav class="link-switch" aria-label="Herramientas de Cuatro Peso Bot">
+<button id="botTab" aria-controls="botPanel" aria-pressed="true">Bot de Discord</button>
+<button id="cinemaTab" aria-controls="moviePanel" aria-pressed="false">Cinema</button>
+</nav>
+<div class="hero">
+<div class="line"><small id="label">CUATRO PESO / DISCORD</small><b id="state">Comprobando</b></div>
+<h1 id="title">Bot de Discord</h1>
+<div class="line"><button class="primary" id="start" disabled>Encender bot</button><button id="restart" hidden>↻ Reiniciar</button><button id="stop" hidden>Apagar</button></div>
+</div>
+<div class="line status"><p class="grow" id="notice" role="status">Comprobando la conexión…</p><button id="refresh">↻ Actualizar</button></div>
+<section id="portable" class="line" hidden>
+<div class="grow"><h3 id="kitTitle">Bot portátil</h3><p id="kitNote"></p></div>
+<button id="exportKit" class="primary" hidden>Insertar token</button>
+<button id="unlockKit" class="primary" hidden>Desbloquear</button>
+<button id="forgetKit" hidden>Bloquear y olvidar</button>
+</section>
+
+<div class="meters admin">
+<div><span>CPU del bot</span><b id="cpu">—</b></div><div><span>Memoria RAM</span><b id="ram">—</b></div><div><span>Tiempo activo</span><b id="uptime">—</b></div><div><span id="metric">En cola</span><b id="count">—</b></div>
+</div>
+<div class="grid admin bot" id="botPanel">
+<div class="stack">
+<section>
+<div class="line"><h2 class="grow">Reproductor</h2><select aria-label="Servidor de Discord" id="guild" hidden></select></div>
+<div class="playing"><div class="sound" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><h3 id="track">Sin reproducción</h3><p id="artist"></p></div></div>
+<progress id="played" max="100" value="0"></progress>
+<div class="line"><span id="elapsed" class="grow mono">0:00</span><span id="duration" class="mono">0:00</span></div>
+<div class="line controls"><button id="play" class="primary">Pausar</button><button id="skip">Siguiente</button><button id="end">Detener</button></div>
+<hr><div class="line"><h3 class="grow" id="qlabel">Cola de canciones</h3><button id="clear">Vaciar</button></div>
+<div class="scroll" id="queue"></div>
+</section>
+</div>
+<div class="stack">
+<section><h2>Módulos y comandos</h2>
+<div id="modules"></div><hr><div class="line"><label class="grow" for="prefix">Prefijo de Discord</label><input type="text" id="prefix" maxlength="4" value="!!" spellcheck="false"></div>
+<details><summary>Elegir comandos activos</summary><div id="commands"></div></details>
+<div id="options"></div>
+<div class="line"><button class="primary" id="save">Guardar cambios</button><span id="saved" role="status"></span></div>
+</section>
+<section><div class="line"><h3 class="grow">yt-dlp</h3><button id="yt">Actualizar ahora</button></div><p id="version"></p></section>
+</div>
+</div>
+<div class="grid movie" id="moviePanel">
+<div class="stack">
+<section class="admin"><h2>Preparar un video</h2>
+<div class="fields"><label>Procesador<select id="mode"><option value="auto">Automático</option><option value="amd">AMD · AMF</option><option value="nvidia">NVIDIA · NVENC</option><option value="cpu">CPU · x264</option></select></label>
+<label>Calidad<select id="quality"><option value="quick">Rápida · hasta 1080p</option><option value="multi">Adaptativa · 480–1080p</option><option value="720">Hasta 720p</option><option value="2160">Hasta 4K</option></select></label></div>
+<p id="hint"></p><div class="line"><button id="prepare" class="primary grow">＋ Añadir video</button><button id="cancel" hidden>Cancelar</button></div>
+<div id="job" hidden><hr><div class="line"><h3 class="grow" id="filename"></h3><b class="mono" id="percent"></b></div><progress id="bar" value="0" max="100"></progress><p id="step"></p></div>
+</section>
+<section class="admin manager">
+<div class="line"><h2 class="grow">OneDrive</h2><b id="cloudState" class="badge">Sin vincular</b></div>
+<p id="driveInfo" role="status"></p>
+<div class="line"><button id="connect" class="primary">Conectar OneDrive</button><button id="sync">Sincronizar</button></div>
+<div id="driveList" class="scroll"></div>
+</section>
+<section class="admin"><div class="line"><h2 class="grow">Catálogo local</h2><b id="total"></b></div><div id="catalog" class="scroll"></div></section>
+</div>
+<div class="stack">
+<section><h2>Conexión de Cinema</h2>
+<small id="cloudLabel">ENLACE DE CLOUDFLARE</small>
+<div class="line address"><input class="grow" readonly id="url" placeholder="Esperando el túnel…" aria-label="Dirección del servicio"><button id="copy" disabled>Copiar</button></div>
+<p>Comparte la dirección solo con tu grupo. Para entrar a la sala, abre un canal de voz, escribe <code id="cineCmd">!!cine</code> y pulsa <strong>Entrar al navegador</strong> en Discord.</p>
+<p id="cineHelp"></p></section>
+<section class="admin manager"><div class="line"><h2 class="grow">Anfitriones</h2><b class="badge" id="hostsCount">0</b></div>
+<p id="hostHelp">Enciende el bot para elegir el servidor.</p>
+<div id="hostForm" hidden>
+<select id="hostGuild" aria-label="Servidor de Cinema"></select>
+<div class="line address"><input class="grow" id="hostUser" maxlength="28" placeholder="ID de Discord o mención" aria-label="ID del anfitrión"><button id="addHost" class="primary">Agregar</button></div>
+<div id="hostList" class="scroll"></div>
+<label class="line">Solo anfitriones pueden controlar<input id="restrict" type="checkbox"></label>
+<p id="policy"></p>
+</div>
+</section>
+<section class="admin"><div class="line"><h2 class="grow">Salas en vivo</h2><span class="dot"></span></div><div id="rooms" class="scroll"></div></section>
+</div>
+</div>
+<section class="admin console"><div class="line"><h2 class="grow">Consola en vivo</h2><button id="freeze">Pausar vista</button><button id="clearLog">Limpiar</button></div><div id="log" tabindex="0"></div></section>
+<section id="share" hidden><div class="line"><h3 class="grow">Servicio de grupo</h3><button id="pack">Crear ZIP para amigos</button></div><p id="result"></p></section>
+<p id="tip"></p>
+</main>
+<dialog id="kitDialog" aria-labelledby="kitHeading">
+<small>CUATRO PESO / ANFITRIÓN</small><h2 id="kitHeading">Insertar token</h2>
+<p id="kitBody"></p>
+<div id="kitCreate">
+<label>Token del bot de Discord<input id="botToken" type="password" autocomplete="new-password" spellcheck="false" maxlength="300" placeholder="Pega aquí el token del bot"></label>
+<details><summary>Evitar dos sesiones a la vez · Opcional</summary><label>ID del canal de coordinación<input id="turnChannel" inputmode="numeric" maxlength="22" placeholder="ID de un canal de texto privado"></label>
+<p>Si indicas un canal exclusivo, el bot publicará y renovará un aviso para evitar dos copias activas. Necesita ver el canal, leer el historial y enviar mensajes. Sin canal, acuerden quién lo encenderá.</p></details>
+</div>
+<label id="passLabel">Frase de desbloqueo<input type="password" id="kitPass" maxlength="250" autocomplete="new-password" placeholder="Mínimo 14 caracteres"></label>
+<label class="line" id="rememberLabel">Recordar en mi cuenta de Windows<input id="kitRemember" type="checkbox"></label>
+<p id="kitError" role="alert"></p>
+<div class="line"><button id="kitDismiss">Cancelar</button><button class="primary grow" id="kitGo">Encender bot</button></div>
+</dialog>
+<dialog id="ask"><h2 id="askTitle"></h2><p id="askText"></p><div class="line"><button id="dismiss">Cancelar</button><button id="confirm" class="primary">Continuar</button></div></dialog>
+<div id="toast" hidden role="alert"></div></body></html>

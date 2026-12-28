@@ -1,0 +1,7 @@
+config.local.json
+node_modules/
+catalogo/
+web/vendor.js
+*.log
+anfitriones.local.json
+anfitriones.local.json.*.tmp

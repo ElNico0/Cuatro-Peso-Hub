@@ -21,3 +21,7 @@ func openLocal(path string) error {
 	go c.Wait()
 	return nil
 }
+
+func chooseVideo() (string, error) {
+	return "", errors.New("El selector nativo de videos requiere Windows.")
+}

@@ -20,3 +20,24 @@ __pycache__/
 *.keystore
 *.p12
 /android/storepass
+
+# El bot privado se conserva en Documentos fuera del Hub
+/apps/cuatro-bot/
+/codigo/cuatro-bot/**/index.js
+/codigo/cuatro-bot/**/node_modules/
+/codigo/cuatro-bot/**/*.local.json
+/codigo/cuatro-bot/**/.env*
+/codigo/cuatro-bot/**/catalogo/
+/codigo/cuatro-bot/**/onedrive.conf
+
+/Bot-Privado/
+/grupo.json
+/grupo-auto.json
+/Cuatro-Peso-Hub-Amigos*.zip*
+
+/Cuatro-Peso-Anfitrion-PRIVADO*.zip*
+**/anfitrion.cp
+**/.cp14.json
+
+/Bot-Integrado/
+/build/bot/node_modules/

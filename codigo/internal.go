@@ -16,7 +16,7 @@ import (
 
 func builtin(id string) bool {
 	switch id {
-	case "enlace", "vocalia", "remova", "melodia", "pixora", "dialogos", "subtoma":
+	case "cuatro-bot", "enlace", "vocalia", "remova", "melodia", "pixora", "dialogos", "subtoma":
 		return true
 	}
 	return false
@@ -76,6 +76,10 @@ func tools(h *Hub, host, prefix string) http.HandlerFunc {
 		}
 		if (rest == "" || rest == "index.html") && r.Header.Get("Sec-Fetch-Dest") != "iframe" {
 			http.NotFound(w, r)
+			return
+		}
+		if id == "cuatro-bot" {
+			h.bot.handle(w, r, rest, host, h.dir)
 			return
 		}
 		if id == "enlace" {

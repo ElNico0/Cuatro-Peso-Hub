@@ -1,4 +1,5 @@
 {
   "etiquetaBase": "v1.0.5",
-  "reutilizarRelease": true
+  "reutilizarRelease": true,
+  "versionMinima": "v1.2.2"
 }

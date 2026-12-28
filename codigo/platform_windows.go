@@ -88,15 +88,21 @@ type openFileName struct {
 }
 
 func chooseFile() (string, error) {
+	return chooseFrom("Añadir aplicación", "Aplicaciones", "*.exe;*.html;*.htm")
+}
+func chooseVideo() (string, error) {
+	return chooseFrom("Añadir video a Cinema", "Videos", "*.mp4;*.webm;*.mkv;*.mov;*.avi;*.m4v;*.ts;*.mts;*.wmv;*.mpg;*.mpeg;*.flv")
+}
+func chooseFrom(title, label, extensions string) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	var buffer [32768]uint16
 	var filter []uint16
-	for _, s := range []string{"Aplicaciones (*.exe, *.html, *.htm)", "*.exe;*.html;*.htm", ""} {
+	for _, s := range []string{label, extensions, ""} {
 		t, _ := syscall.UTF16FromString(s)
 		filter = append(filter, t...)
 	}
-	of := openFileName{Owner: owner, Filter: &filter[0], Index: 1, File: &buffer[0], MaxFile: uint32(len(buffer)), Title: utf("Añadir aplicación"), Flags: 0x80000 | 0x1000 | 0x800 | 8 | 4}
+	of := openFileName{Owner: owner, Filter: &filter[0], Index: 1, File: &buffer[0], MaxFile: uint32(len(buffer)), Title: utf(title), Flags: 0x80000 | 0x1000 | 0x800 | 8 | 4}
 	of.Size = uint32(unsafe.Sizeof(of))
 	dll := syscall.NewLazyDLL("comdlg32.dll")
 	ok, _, _ := dll.NewProc("GetOpenFileNameW").Call(uintptr(unsafe.Pointer(&of)))

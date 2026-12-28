@@ -1,0 +1,1 @@
+{"name":"cuatro-peso-bot-runtime","private":true,"version":"1.2.2","dependencies":{"@discordjs/voice":"0.19.2","@snazzah/davey-win32-x64-msvc":"0.1.12","discord.js":"14.29.0","hls.js":"1.7.5","libsodium-wrappers":"0.9.0","node-win-x64":"24.24.0","opusscript":"0.0.8","yt-dlp-exec":"1.0.2"}}

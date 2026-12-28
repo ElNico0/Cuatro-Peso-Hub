@@ -50,14 +50,14 @@ function paint(animate=false){
  $('#title').textContent=search.value?'Resultados':pages[page][0]
  $('#nav').innerHTML=['home','all','favorites','recent'].map(navLink).join('')
  $('#extra').innerHTML=['dev','settings'].map(navLink).join('')
- const links=[...state.Apps].sort(byTime).slice(0,7)
+ const links=[...state.Apps].sort(byTime).slice(0,9)
  $('#shortcuts').innerHTML=links.length?'<h3>Acceso rápido</h3>'+links.map(a=>'<button data-do="launch" title="'+esc(a.name)+'" data-id="'+esc(a.ID)+'">'+badge(a)+'<span class="label cut">'+esc(a.name)+'</span></button>').join(''):''
  if(animate){content.classList.remove('animate');void content.offsetHeight;content.classList.add('animate')}
  content.innerHTML=!search.value&&page==='settings'?settings():!search.value&&page==='dev'?dev():library()
  markUpdate()
 }
 function featured(){
- const apps=state.Apps.filter(a=>a.Banner).slice(0,8)
+ const apps=state.Apps.filter(a=>a.Banner).slice(0,9)
  if(!apps.length)return ''
  slide=(slide+apps.length)%apps.length
  const a=apps[slide]
@@ -114,7 +114,7 @@ function settings(){
  setting('Al iniciar','Elige qué sección quieres ver al abrir el Hub.',select('Start',['home','all','favorites','recent'].map(k=>[k,pages[k][0]]),p.Start))+
  setting('Historial local','Borra las últimas aperturas y conserva tus favoritos.',btn('clear','','trash-2','Borrar historial'))+
  setting('Actualizar biblioteca','Vuelve a leer las carpetas de aplicaciones y sus versiones.',btn('scan','','refresh-cw','Actualizar'))+'</section>'+reports()+
- '<section class="panel"><h2>'+icon('info')+'Cuatro Peso Hub</h2><p>Los ajustes y accesos se guardan en tu perfil de Windows. Las seis herramientas incluidas se abren en pestañas internas. Los accesos externos que agregues se abren con Windows.</p>'+btn('folder','@docs','book-open','Guía de uso')+'</section>'
+ '<section class="panel"><h2>'+icon('info')+'Cuatro Peso Hub</h2><p>Los ajustes y accesos se guardan en tu perfil de Windows. Las herramientas incluidas se abren en pestañas internas. Los accesos externos que agregues se abren con Windows.</p>'+btn('folder','@docs','book-open','Guía de uso')+'</section>'
 }
 function dev(){
  return '<section class="panel"><h2>'+icon('code-xml')+'Crear una aplicación</h2><p>Empieza con un contador de texto funcional. El Hub creará una carpeta en <code>apps</code> con una página HTML editable y su archivo de configuración. Cambia la página para convertirla en tu propio programa.</p>'+btn('new','','plus','Crear proyecto','primary')+'</section>'+
@@ -263,7 +263,7 @@ function openTool(id){
 }
 
 function renderTabs(){
- const short={melodia:'Melodia',dialogos:'Diálogos',pixora:'Pixora',subtoma:'Subtoma',remova:'Remova',vocalia:'Vocalia',enlace:'Enlace'}
+ const short={melodia:'Melodia',dialogos:'Diálogos',pixora:'Pixora',subtoma:'Subtoma',remova:'Remova',vocalia:'Vocalia',enlace:'Enlace','cuatro-bot':'Bot · Cinema'}
  $('#tabs').innerHTML=Array.from(mounted,([k,frame])=>{
   const app=find(k),name=esc(frame.title),selected=k===active
   return '<div class="hubTab'+(selected?' selected':'')+'">'+
@@ -377,5 +377,6 @@ $('#closeAll').onclick=()=>{
  $('#discard').onclick=()=>{modal.close();closeTabs()}
 }
 window.addEventListener('message',e=>{
- if(e.origin===location.origin&&e.source===mounted.get(active)?.contentWindow&&e.data==='library')libraryView()
+ if(e.origin!==location.origin||e.source!==mounted.get(active)?.contentWindow)return
+ if(e.data==='library')libraryView()
 })

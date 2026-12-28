@@ -1,6 +1,6 @@
 # Cuatro Peso Hub
 
-Aplicación de escritorio para Windows x64. Go integra los seis módulos, el catálogo y el perfil. Electron 45.8.2 presenta una interfaz con HTML, CSS y JavaScript locales. La librería de aplicaciones funciona sin cuentas y sin servidor central.
+Aplicación de escritorio para Windows x64. Go integra los módulos, el catálogo y el perfil. Electron 45.8.2 presenta una interfaz con HTML, CSS y JavaScript locales. La librería de aplicaciones funciona sin cuentas y sin servidor central.
 
 ## Compilar en Windows
 
@@ -107,6 +107,14 @@ La distribución de fuentes omite los binarios auxiliares de terceros. Para conv
 ## Licencias
 
 El código original de Cuatro Peso Hub y de su integración se ofrece bajo MIT. Consulta LICENSE. Las fotografías, logo del usuario, fuentes, marcas, modelos y componentes externos conservan los derechos de sus titulares. Revisa licencias, vendor, pixora-src y apps/melodia/licencias antes de redistribuir. El Hub no está afiliado a Steam, Discord ni Terraria.
+
+## Bot y Cinema
+
+bot.go usa la instalación local o solicita el inicio al servicio de grupo. La dirección se busca en grupo-auto.json, grupo.json y codigo/cuatro-bot/grupo.json, en ese orden. El gestor gestion.cjs ofrece tres rutas de grupo para consultar el estado, encender el bot y activar Cinema. El inicio es idempotente dentro de una instancia del gestor. El servicio local ejecuta el index.js existente y resuelve su módulo de Cinema en memoria para esa sesión. Conserva los ficheros privados en el equipo servidor. No hace falta ejecutar el antiguo actualizador de Cinema.
+
+grupo.go crea un ZIP con el inventario de release.json después de comprobar los hashes de los archivos. El único archivo adicional es grupo.json, con el origen del servicio. El código privado y los datos de los usuarios no forman parte del inventario. Ejecuta node build/bot-grupo.cjs desde la raíz para comprobar el inicio simultáneo y el acceso de un miembro del canal sin usar Discord real.
+
+El panel llama al gestor por una API local en 127.0.0.1, puerto 3818, con clave efímera en el PC del grupo. monitor.cjs coordina preferencias, eventos y conversiones. controles.cjs conecta los comandos y la cola en memoria. cinema/preparar.cjs comparte la codificación de los CMD y el selector nativo. Para comprobar estas funciones ejecuta node build/panel.cjs desde el directorio raíz.
 
 ## Enlace
 
