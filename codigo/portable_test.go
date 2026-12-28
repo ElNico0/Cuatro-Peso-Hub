@@ -91,3 +91,36 @@ func TestPortableScope(t *testing.T) {
 		t.Fatal("missing dependency")
 	}
 }
+
+// An alias above the bot root must not be mistaken for a dependency
+// redirecting the walk outside the bot. Exercise both cases.
+func TestPortableRootAlias(t *testing.T) {
+	base := t.TempDir()
+	parent := filepath.Join(base, "Perfil con espacios")
+	root := filepath.Join(parent, "Bot-Privado")
+	for _, name := range []string{"discord.js", "@discordjs/voice", "yt-dlp-exec"} {
+		writeTest(t, root, "node_modules/"+name+"/package.json", []byte("{}"))
+		writeTest(t, root, "node_modules/"+name+"/index.js", []byte("test"))
+	}
+	alias := filepath.Join(base, "PERFIL~1")
+	if err := os.Symlink(parent, alias); err != nil {
+		t.Skipf("El sistema no permite crear el alias de prueba: %v", err)
+	}
+	via := filepath.Join(alias, "Bot-Privado")
+	files, err := nodeFiles(via)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 6 || files["node_modules/discord.js/index.js"] == "" || files["node_modules/@discordjs/voice/index.js"] == "" {
+		t.Fatalf("Dependencias incompletas: %v", files)
+	}
+	outside := filepath.Join(base, "externo")
+	writeTest(t, outside, "package.json", []byte("{}"))
+	writeTest(t, outside, "index.js", []byte("OWNER_ONLY"))
+	if err = os.Symlink(outside, filepath.Join(root, "node_modules", "opusscript")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = nodeFiles(via); err == nil {
+		t.Fatal("Se aceptó una dependencia externa")
+	}
+}

@@ -233,6 +233,17 @@ var moduleName = regexp.MustCompile(`^(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_][A-Za-z0
 
 // Resolve only packages used by this client, including hoisted transitive dependencies.
 func nodeFiles(root string) (map[string]string, error) {
+	// Compare paths in the same form as within(). A Windows temp path can
+	// contain an 8.3 alias while EvalSymlinks returns the full user name.
+	absolute, err := filepath.Abs(root)
+	if err != nil {
+		return nil, fmt.Errorf("Ruta del bot no válida: %w", err)
+	}
+	root, err = filepath.EvalSymlinks(absolute)
+	if err != nil {
+		return nil, fmt.Errorf("No se pudo resolver la carpeta del bot: %w", err)
+	}
+
 	files := map[string]string{}
 	visited := map[string]bool{}
 	var add func(string, string, bool) error
@@ -306,7 +317,7 @@ func nodeFiles(root string) (map[string]string, error) {
 			return nil
 		})
 		if err != nil {
-			return fmt.Errorf("No se pudo empaquetar %s. Comprueba que sea una carpeta local de npm.", name)
+			return fmt.Errorf("No se pudo empaquetar %s: %w", name, err)
 		}
 		for k := range meta.Dependencies {
 			_, opt := meta.OptionalDependencies[k]
